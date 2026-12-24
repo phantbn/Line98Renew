@@ -1,0 +1,90 @@
+name: Build Android (APK & Play Store AAB)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      build_release:
+        description: "Build Release AAB (requires signing secrets for signed bundle)"
+        required: false
+        default: true
+        type: boolean
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies & generate Capacitor Android project
+        run: |
+          npm install
+          if [ ! -d "android" ]; then npx cap add android; fi
+          node scripts/apply-native-config.js
+          npx capacitor-assets generate --android
+          npx cap sync android
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x android/gradlew
+
+      - name: Build Debug APK (for quick phone testing)
+        run: |
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: line98-moi-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+      - name: Build Signed Release AAB (if GitHub Secrets are configured)
+        if: ${{ github.event_name == 'push' || inputs.build_release == true }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "Decoding Android release keystore..."
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
+            cd android
+            ./gradlew bundleRelease \
+              -Pandroid.injected.signing.store.file="$(pwd)/app/release.keystore" \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          else
+            echo "No signing secrets found. Building unsigned release AAB for verification..."
+            cd android
+            ./gradlew bundleRelease
+          fi
+
+      - name: Upload Release AAB Artifact
+        if: ${{ github.event_name == 'push' || inputs.build_release == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: line98-moi-release-aab
+          path: android/app/build/outputs/bundle/release/*.aab
+          retention-days: 30

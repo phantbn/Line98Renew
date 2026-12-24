@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000080" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Line98 Mới</title>
+  <style>
+    :root {
+      --win-bg: #c0c0c0;
+      --win-light: #ffffff;
+      --win-mid: #dfdfdf;
+      --win-dark: #808080;
+      --win-darker: #404040;
+      --win-title-l: #000080;
+      --win-title-r: #1084d0;
+      --cell-bg: #c9c9c9;
+      --cell-grid: #969696;
+      --cell-sel: #b9d2f2;
+      --led-bg: #111111;
+      --led-red: #ff2b2b;
+      --led-green: #2cff65;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--win-bg);
+      font-family: "MS Sans Serif", "Tahoma", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #111;
+      touch-action: manipulation;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding:
+        max(3px, env(safe-area-inset-top))
+        max(3px, env(safe-area-inset-right))
+        max(3px, env(safe-area-inset-bottom))
+        max(3px, env(safe-area-inset-left));
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+    }
+
+    .sync-w {
+      width: var(--board-w, 340px);
+      max-width: 100%;
+    }
+
+    /* Title Bar - Classic Win98 */
+    .titlebar {
+      height: 30px;
+      background: linear-gradient(90deg, var(--win-title-l), var(--win-title-r));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5px 0 8px;
+      border: 1px solid #000060;
+      flex-shrink: 0;
+    }
+
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .title-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #ffd6d6 0%, #ff2e2e 45%, #8f0000 100%);
+      border: 1px solid rgba(255,255,255,0.65);
+      flex-shrink: 0;
+    }
+
+    .title-text {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .title-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .win-select {
+      height: 21px;
+      background: var(--win-bg);
+      color: #111;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0 3px;
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-darker);
+      border-bottom: 2px solid var(--win-darker);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .win-help-btn {
+      width: 22px;
+      height: 21px;
+      background: var(--win-bg);
+      color: #111;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-darker);
+      border-bottom: 2px solid var(--win-darker);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .win-help-btn:active {
+      border-top: 2px solid var(--win-darker);
+      border-left: 2px solid var(--win-darker);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+    }
+
+    /* 5-Button Control Bar (Above HUD) */
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 3px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      position: relative;
+      background: var(--win-bg);
+      color: #111;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.1;
+      padding: 2px 2px;
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-darker);
+      border-bottom: 2px solid var(--win-darker);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .ctrl-btn .ico {
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .ctrl-btn .lbl {
+      font-size: 10px;
+      letter-spacing: -0.2px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ctrl-btn:active:not(:disabled) {
+      border-top: 2px solid var(--win-darker);
+      border-left: 2px solid var(--win-darker);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      padding-top: 3px;
+    }
+
+    .ctrl-btn:disabled {
+      color: #777;
+      opacity: 0.62;
+      cursor: not-allowed;
+    }
+
+    .ctrl-btn.off {
+      color: #666;
+      background: #b5b5b5;
+    }
+
+    .ad-pill {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      background: #ffd400;
+      color: #111;
+      font-size: 7.5px;
+      font-weight: 900;
+      line-height: 1;
+      padding: 1px 3px;
+      border: 1px solid #6b5300;
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    /* HUD / Scoreboard */
+    .hud {
+      height: 44px;
+      background: #bcbcbc;
+      border: 1px solid #7f7f7f;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 3px 6px;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .score-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+    }
+
+    .score-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: #222;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      line-height: 1;
+    }
+
+    .led {
+      width: 100%;
+      max-width: 96px;
+      height: 24px;
+      background: var(--led-bg);
+      border: 1px solid #555;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .led.score {
+      color: var(--led-red);
+      text-shadow: 0 0 6px rgba(255, 43, 43, 0.55);
+    }
+
+    .led.best {
+      color: var(--led-green);
+      text-shadow: 0 0 6px rgba(44, 255, 101, 0.5);
+    }
+
+    .next-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .next-balls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: #aeaeae;
+      border: 1px solid #7c7c7c;
+      padding: 3px 7px;
+      height: 24px;
+    }
+
+    .next-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      position: relative;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Flat 9x9 Game Board */
+    .board-shell {
+      position: relative;
+      width: var(--board-w, 340px);
+      height: var(--board-w, 340px);
+      background: var(--cell-grid);
+      border: 1px solid #7f7f7f;
+      flex-shrink: 0;
+    }
+
+    #board {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(9, 1fr);
+      gap: 1px;
+      background: var(--cell-grid);
+    }
+
+    .cell {
+      position: relative;
+      background: var(--cell-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: visible;
+    }
+
+    .cell.selected {
+      background: var(--cell-sel);
+    }
+
+    .cell.blocked {
+      animation: cellShake 0.24s ease;
+    }
+
+    @keyframes cellShake {
+      0%, 100% { background: var(--cell-bg); }
+      35%, 70% { background: #e8b4b4; }
+    }
+
+    /* Classic 3D Glossy Balls (89% cell size) */
+    .ball {
+      position: relative;
+      border-radius: 50%;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .ball.big {
+      width: 89%;
+      height: 89%;
+      box-shadow:
+        inset -3px -4px 7px rgba(0, 0, 0, 0.38),
+        inset 2px 2px 5px rgba(255, 255, 255, 0.42),
+        0 2px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .ball.big::after {
+      content: "";
+      position: absolute;
+      top: 13%;
+      left: 17%;
+      width: 34%;
+      height: 26%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 75%);
+      transform: rotate(-22deg);
+    }
+
+    .ball.small {
+      width: 40%;
+      height: 40%;
+      box-shadow:
+        inset -1px -2px 3px rgba(0, 0, 0, 0.35),
+        0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .ball.small::after {
+      content: "";
+      position: absolute;
+      top: 14%;
+      left: 18%;
+      width: 34%;
+      height: 26%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .ball.bouncing {
+      animation: classicBounce 0.44s infinite ease-in-out;
+    }
+
+    @keyframes classicBounce {
+      0%, 100% { transform: translateY(2%) scale(1.03, 0.94); }
+      50% { transform: translateY(-7%) scale(0.95, 1.05); }
+    }
+
+    .ball.spawning {
+      animation: spawnPop 0.22s ease-out;
+    }
+
+    @keyframes spawnPop {
+      0% { transform: scale(0.35); opacity: 0.6; }
+      75% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* 7 Classic High-Contrast Colors */
+    .c0 { background: radial-gradient(circle at 34% 30%, #ff9a9a 0%, #ef2323 48%, #8f0000 100%); } /* Red */
+    .c1 { background: radial-gradient(circle at 34% 30%, #99ceff 0%, #1d6ef2 48%, #072d80 100%); } /* Blue */
+    .c2 { background: radial-gradient(circle at 34% 30%, #9effb0 0%, #1db545 48%, #07591d 100%); } /* Green */
+    .c3 { background: radial-gradient(circle at 34% 30%, #fff7a6 0%, #f0c000 50%, #946b00 100%); } /* Yellow */
+    .c4 { background: radial-gradient(circle at 34% 30%, #f5b3ff 0%, #b829d6 48%, #59076b 100%); } /* Magenta */
+    .c5 { background: radial-gradient(circle at 34% 30%, #b8ffff 0%, #13b8c9 48%, #055863 100%); } /* Cyan */
+    .c6 { background: radial-gradient(circle at 34% 30%, #ffd0a0 0%, #d96b16 50%, #732c00 100%); } /* Orange/Brown */
+
+    /* Effects Overlay */
+    #fxLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 20;
+    }
+
+    .float-score {
+      position: absolute;
+      font-size: 20px;
+      font-weight: 900;
+      transform: translate(-50%, -50%);
+      -webkit-text-stroke: 1.2px #111;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.65);
+      animation: floatUp 0.95s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, -25%) scale(0.75); }
+      18% { opacity: 1; transform: translate(-50%, -55%) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -150%) scale(0.95); }
+    }
+
+    .burst-particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      animation: burstFly 0.42s ease-out forwards;
+    }
+
+    @keyframes burstFly {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); }
+    }
+
+    .board-shell.shake {
+      animation: boardShake 0.25s ease;
+    }
+
+    @keyframes boardShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    /* AdMob Large Banner Area (320x100 default, auto-shrinks to 52px on short screens) */
+    .ad-slot {
+      margin-top: 5px;
+      height: 100px;
+      background: #d4d4d4;
+      border: 1px dashed #828282;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px;
+      color: #444;
+      flex-shrink: 0;
+      transition: height 0.15s ease;
+    }
+
+    .ad-slot.compact {
+      height: 52px;
+      flex-direction: row;
+      gap: 8px;
+    }
+
+    .ad-slot.native-active {
+      background: transparent;
+      border-color: transparent;
+      color: transparent;
+    }
+
+    .ad-slot.native-active * {
+      visibility: hidden;
+    }
+
+    .ad-badge {
+      background: #555;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 2px;
+      letter-spacing: 0.5px;
+    }
+
+    .ad-text {
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .ad-sub {
+      font-size: 10px;
+      color: #666;
+      text-align: center;
+    }
+
+    .ad-slot.compact .ad-sub {
+      display: none;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(20, 20, 20, 0.92);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 4px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Win98 Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 150;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .win-dialog {
+      width: min(340px, 92vw);
+      background: var(--win-bg);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-darker);
+      border-bottom: 2px solid var(--win-darker);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .dialog-title {
+      background: linear-gradient(90deg, var(--win-title-l), var(--win-title-r));
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dialog-close {
+      width: 18px;
+      height: 18px;
+      background: var(--win-bg);
+      color: #111;
+      font-weight: 900;
+      font-size: 11px;
+      border-top: 1px solid var(--win-light);
+      border-left: 1px solid var(--win-light);
+      border-right: 1px solid var(--win-darker);
+      border-bottom: 1px solid var(--win-darker);
+      cursor: pointer;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .dialog-body {
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #111;
+    }
+
+    .dialog-body ul {
+      margin: 6px 0 0 18px;
+      padding: 0;
+    }
+
+    .dialog-body li {
+      margin-bottom: 5px;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 0 12px 12px;
+      flex-wrap: wrap;
+    }
+
+    .win-btn {
+      min-width: 82px;
+      height: 30px;
+      background: var(--win-bg);
+      color: #111;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0 12px;
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-darker);
+      border-bottom: 2px solid var(--win-darker);
+      cursor: pointer;
+    }
+
+    .win-btn.primary {
+      outline: 1px solid #000080;
+    }
+
+    .win-btn:active {
+      border-top: 2px solid var(--win-darker);
+      border-left: 2px solid var(--win-darker);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+    }
+
+    /* Simulated Rewarded Ad Screen (Web/Preview fallback) */
+    .ad-screen {
+      width: min(360px, 94vw);
+      background: #141824;
+      color: #fff;
+      border: 2px solid #3c4766;
+      border-radius: 6px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .ad-screen-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: #b7c2df;
+    }
+
+    .ad-countdown {
+      background: #273252;
+      color: #ffd400;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-weight: 800;
+    }
+
+    .ad-visual {
+      height: 140px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #1b3c7a, #0e6f8c);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 10px;
+    }
+
+    .ad-progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .ad-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: #ffd400;
+      transition: width 0.2s linear;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Title Bar -->
+    <div class="titlebar sync-w" id="titleBar">
+      <div class="title-left">
+        <span class="title-dot"></span>
+        <span class="title-text" id="appTitle">LINE98 MỚI</span>
+      </div>
+      <div class="title-actions">
+        <select class="win-select" id="langSelect" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="vi">VI</option>
+          <option value="ja">日本語</option>
+          <option value="zh">中文</option>
+        </select>
+        <button class="win-help-btn" id="helpBtn" type="button" aria-label="Help">?</button>
+      </div>
+    </div>
+
+    <!-- 5-Button Control Bar -->
+    <div class="controls sync-w" id="controlsBar">
+      <button class="ctrl-btn" id="undoBtn" type="button" disabled>
+        <span class="ico">↩</span>
+        <span class="lbl" id="lblUndo">Undo</span>
+      </button>
+      <button class="ctrl-btn" id="clear5Btn" type="button" disabled>
+        <span class="ad-pill">AD</span>
+        <span class="ico">💣</span>
+        <span class="lbl" id="lblClear5">Clear 5</span>
+      </button>
+      <button class="ctrl-btn" id="newBtn" type="button">
+        <span class="ico">🔄</span>
+        <span class="lbl" id="lblNew">New</span>
+      </button>
+      <button class="ctrl-btn" id="sfxBtn" type="button">
+        <span class="ico" id="icoSfx">🔊</span>
+        <span class="lbl" id="lblSfx">SFX</span>
+      </button>
+      <button class="ctrl-btn" id="bgmBtn" type="button">
+        <span class="ico" id="icoBgm">🎵</span>
+        <span class="lbl" id="lblBgm">Music</span>
+      </button>
+    </div>
+
+    <!-- LED Scoreboard -->
+    <div class="hud sync-w" id="hudBar">
+      <div class="score-box">
+        <div class="score-label" id="lblScore">SCORE</div>
+        <div class="led score" id="scoreVal">00000</div>
+      </div>
+      <div class="next-wrap">
+        <div class="score-label" id="lblNext">NEXT</div>
+        <div class="next-balls" id="nextPreview"></div>
+      </div>
+      <div class="score-box">
+        <div class="score-label" id="lblBest">BEST</div>
+        <div class="led best" id="bestVal">00000</div>
+      </div>
+    </div>
+
+    <!-- Flat 9x9 Board -->
+    <div class="board-shell" id="boardShell">
+      <div id="board"></div>
+      <div id="fxLayer"></div>
+    </div>
+
+    <!-- Bottom AdMob Banner Slot -->
+    <div class="ad-slot sync-w" id="adSlot">
+      <span class="ad-badge" id="adBadge">AD</span>
+      <div class="ad-text" id="adText">AdMob Large Banner (320×100)</div>
+      <div class="ad-sub" id="adSub">Reserved area for Google AdMob banner</div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="win-dialog">
+      <div class="dialog-title">
+        <span id="helpTitle">Line98 Mới - How to Play</span>
+        <button class="dialog-close" data-close="helpModal" type="button">✕</button>
+      </div>
+      <div class="dialog-body" id="helpBody"></div>
+      <div class="dialog-actions">
+        <button class="win-btn primary" data-close="helpModal" id="helpOkBtn" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Clear 5 Modal -->
+  <div class="modal-backdrop" id="clear5Modal">
+    <div class="win-dialog">
+      <div class="dialog-title">
+        <span id="clear5Title">Clear 5 Balls (AD)</span>
+        <button class="dialog-close" data-close="clear5Modal" type="button">✕</button>
+      </div>
+      <div class="dialog-body" id="clear5Body"></div>
+      <div class="dialog-actions">
+        <button class="win-btn" data-close="clear5Modal" id="clear5CancelBtn" type="button">Cancel</button>
+        <button class="win-btn primary" id="clear5ConfirmBtn" type="button">Watch Ad</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div class="modal-backdrop" id="gameOverModal">
+    <div class="win-dialog">
+      <div class="dialog-title">
+        <span id="gameOverTitle">Game Over</span>
+        <button class="dialog-close" data-close="gameOverModal" type="button">✕</button>
+      </div>
+      <div class="dialog-body" id="gameOverBody"></div>
+      <div class="dialog-actions">
+        <button class="win-btn" id="rescueClear5Btn" type="button">💣 Clear 5 (AD)</button>
+        <button class="win-btn primary" id="playAgainBtn" type="button">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulated Rewarded Ad Modal (Web Fallback) -->
+  <div class="modal-backdrop" id="adModal">
+    <div class="ad-screen">
+      <div class="ad-screen-top">
+        <span id="simAdHeader">Test Rewarded Ad</span>
+        <span class="ad-countdown" id="simAdTimer">5s</span>
+      </div>
+      <div class="ad-visual">
+        <div style="font-size:32px;">🎬</div>
+        <div style="font-weight:800;font-size:15px;" id="simAdHeadline">Line98 Mới - Rewarded Preview</div>
+        <div style="font-size:12px;color:#d6e5ff;" id="simAdDesc">Watch until the timer ends to clear 5 random balls.</div>
+      </div>
+      <div class="ad-progress-track">
+        <div class="ad-progress-bar" id="simAdBar"></div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:10px;">
+        <button class="win-btn" id="simAdCloseBtn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Simulated Interstitial Ad Modal (Web Fallback on Play Again / New Game) -->
+  <div class="modal-backdrop" id="interstitialModal">
+    <div class="ad-screen">
+      <div class="ad-screen-top">
+        <span id="simInterHeader">Test Interstitial Ad</span>
+        <span class="ad-countdown" id="simInterTimer">3s</span>
+      </div>
+      <div class="ad-visual" style="background: linear-gradient(135deg, #2b1f6b, #106b9e);">
+        <div style="font-size:32px;">📺</div>
+        <div style="font-weight:800;font-size:15px;" id="simInterHeadline">Line98 Mới - Replay Ad</div>
+        <div style="font-size:12px;color:#d6e5ff;" id="simInterDesc">Full-screen AdMob interstitial shown before starting a new game.</div>
+      </div>
+      <div class="ad-progress-track">
+        <div class="ad-progress-bar" id="simInterBar"></div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:10px;">
+        <button class="win-btn primary" id="simInterCloseBtn" type="button" disabled>Wait...</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="js/native-bridge.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const SIZE = 9;
+      const COLORS = 7;
+      const COLOR_HEX = ["#ff3b3b", "#3a8bff", "#2ed158", "#ffd426", "#df4dff", "#22d3e6", "#ff8c33"];
+      const STORAGE_STATE = "line98_moi_state_v4";
+      const STORAGE_BEST = "line98_moi_best_v4";
+      const STORAGE_LANG = "line98_moi_lang_v4";
+      const STORAGE_AUDIO = "line98_moi_audio_v4";
+
+      const I18N = {
+        en: {
+          title: "LINE98 MỚI",
+          undo: "Undo",
+          clear5: "Clear 5",
+          newGame: "New",
+          sfx: "SFX",
+          music: "Music",
+          score: "SCORE",
+          next: "NEXT",
+          best: "BEST",
+          adBadge: "AD",
+          adLarge: "AdMob Large Banner (320×100)",
+          adCompact: "AdMob Banner (320×50)",
+          adSub: "Reserved space for Google AdMob",
+          helpTitle: "Line98 Mới - Rules",
+          helpHtml:
+            "<p>Align <strong>5 or more balls</strong> of the same color horizontally, vertically, or diagonally to pop them and score points.</p>" +
+            "<ul>" +
+            "<li>Tap a ball, then tap an empty square with a clear path.</li>" +
+            "<li>3 new balls appear after every non-scoring move.</li>" +
+            "<li>5 balls = +10 pts, 6 = +14, 7 = +20, 8+ = huge bonus!</li>" +
+            "<li>Use <strong>💣 Clear 5 (AD)</strong> anytime you have 6+ balls on board.</li>" +
+            "</ul>",
+          ok: "OK",
+          cancel: "Cancel",
+          clear5Title: "Clear 5 Balls (AD)",
+          clear5Body: "Watch a short rewarded ad to pop <strong>5 random balls</strong> and free up space on the board?",
+          watchAd: "Watch Ad",
+          gameOverTitle: "Game Over",
+          gameOverBody: (s, b) =>
+            `<p>No empty squares left!</p><p>Score: <strong>${s}</strong> &nbsp;|&nbsp; Best: <strong>${b}</strong></p><p>Watch an ad to clear 5 balls and keep playing, or start a new game.</p>`,
+          rescueBtn: "💣 Clear 5 (AD)",
+          playAgain: "Play Again",
+          need6Balls: "Need at least 6 balls on the board.",
+          adCanceled: "Ad closed early — reward canceled.",
+          adNotReady: "Ad is not ready yet. Please try again in a moment.",
+          cleared5: "Cleared 5 balls!",
+          noPath: "Path is blocked!",
+          simHeader: "Test Rewarded Ad",
+          simHeadline: "Line98 Mới - Rewarded Preview",
+          simDesc: "Finish the 5s timer to clear 5 random balls.",
+          simCloseEarly: "Close (No Reward)",
+          simClaim: "Claim Clear 5",
+          interHeader: "Test Interstitial Ad",
+          interHeadline: "Line98 Mới - Replay Ad",
+          interDesc: "AdMob interstitial ad shown when starting a new game.",
+          interWait: (s) => `Close in ${s}s...`,
+          interClose: "Close & Play"
+        },
+        vi: {
+          title: "LINE98 MỚI",
+          undo: "Đi lại",
+          clear5: "Xóa 5",
+          newGame: "Chơi mới",
+          sfx: "Âm thanh",
+          music: "Nhạc nền",
+          score: "ĐIỂM",
+          next: "TIẾP",
+          best: "KỶ LỤC",
+          adBadge: "QC",
+          adLarge: "Quảng cáo AdMob lớn (320×100)",
+          adCompact: "Quảng cáo AdMob (320×50)",
+          adSub: "Khu vực dành cho banner Google AdMob",
+          helpTitle: "Line98 Mới - Luật chơi",
+          helpHtml:
+            "<p>Xếp <strong>từ 5 bóng cùng màu</strong> thành hàng ngang, dọc hoặc chéo để làm nổ bóng và ghi điểm.</p>" +
+            "<ul>" +
+            "<li>Chạm bóng muốn đi, rồi chạm ô trống có đường đi không bị chặn.</li>" +
+            "<li>Mỗi lượt không ăn điểm sẽ mọc thêm 3 bóng mới.</li>" +
+            "<li>Ăn 5 bóng = +10 điểm, 6 bóng = +14, 7+ bóng thưởng cực cao!</li>" +
+            "<li>Dùng nút <strong>💣 Xóa 5 (AD)</strong> khi bàn có từ 6 bóng lớn trở lên.</li>" +
+            "</ul>",
+          ok: "Đóng",
+          cancel: "Hủy",
+          clear5Title: "Xóa 5 bóng (Quảng cáo)",
+          clear5Body: "Xem một quảng cáo ngắn để làm nổ <strong>5 bóng ngẫu nhiên</strong> và giải phóng chỗ trống trên bàn cờ?",
+          watchAd: "Xem quảng cáo",
+          gameOverTitle: "Hết nước đi",
+          gameOverBody: (s, b) =>
+            `<p>Bàn cờ đã kín bóng!</p><p>Điểm: <strong>${s}</strong> &nbsp;|&nbsp; Kỷ lục: <strong>${b}</strong></p><p>Bạn có thể xem quảng cáo để xóa 5 bóng chơi tiếp hoặc bắt đầu ván mới.</p>`,
+          rescueBtn: "💣 Xóa 5 (AD)",
+          playAgain: "Chơi lại",
+          need6Balls: "Cần ít nhất 6 bóng trên bàn để dùng Xóa 5.",
+          adCanceled: "Bạn đã đóng quảng cáo sớm — chưa nhận thưởng.",
+          adNotReady: "Quảng cáo chưa sẵn sàng, vui lòng thử lại sau giây lát.",
+          cleared5: "Đã xóa 5 bóng!",
+          noPath: "Đường đi bị chặn!",
+          simHeader: "Quảng cáo thưởng thử nghiệm",
+          simHeadline: "Line98 Mới - Xem thử quảng cáo",
+          simDesc: "Xem hết 5 giây để xóa 5 bóng ngẫu nhiên.",
+          simCloseEarly: "Đóng sớm (Không thưởng)",
+          simClaim: "Nhận xóa 5 bóng",
+          interHeader: "Quảng cáo xen kẽ thử nghiệm",
+          interHeadline: "Line98 Mới - Quảng cáo chơi lại",
+          interDesc: "Quảng cáo toàn màn hình AdMob hiển thị khi nhấn Chơi lại / Chơi mới.",
+          interWait: (s) => `Đóng sau ${s}s...`,
+          interClose: "Đóng & Chơi mới"
+        },
+        ja: {
+          title: "LINE98 MỚI",
+          undo: "戻す",
+          clear5: "5個消去",
+          newGame: "新規",
+          sfx: "効果音",
+          music: "BGM",
+          score: "スコア",
+          next: "次",
+          best: "最高",
+          adBadge: "広告",
+          adLarge: "AdMob ラージバナー (320×100)",
+          adCompact: "AdMob バナー (320×50)",
+          adSub: "Google AdMob バナー表示エリア",
+          helpTitle: "Line98 Mới - 遊び方",
+          helpHtml:
+            "<p>同じ色のボールを縦・横・斜めに<strong>5個以上</strong>並べて消します。</p>" +
+            "<ul>" +
+            "<li>ボールを選び、道がつながっている空きマスをタップします。</li>" +
+            "<li>消せなかったターンごとに新しいボールが3個増えます。</li>" +
+            "<li>盤面に6個以上ある時、<strong>💣 5個消去 (AD)</strong>が使えます。</li>" +
+            "</ul>",
+          ok: "OK",
+          cancel: "キャンセル",
+          clear5Title: "5個消去 (広告)",
+          clear5Body: "短い広告を見てランダムに<strong>5個のボール</strong>を消しますか？",
+          watchAd: "広告を見る",
+          gameOverTitle: "ゲームオーバー",
+          gameOverBody: (s, b) =>
+            `<p>空きマスがありません！</p><p>スコア: <strong>${s}</strong> &nbsp;|&nbsp; 最高: <strong>${b}</strong></p><p>広告を見て5個消して続けるか、新しく始められます。</p>`,
+          rescueBtn: "💣 5個消去 (AD)",
+          playAgain: "もう一度",
+          need6Balls: "盤面に6個以上のボールが必要です。",
+          adCanceled: "途中で閉じたため報酬はキャンセルされました。",
+          adNotReady: "広告の準備ができていません。少し待ってお試しください。",
+          cleared5: "ボールを5個消去しました！",
+          noPath: "通り道が塞がっています！",
+          simHeader: "テストリワード広告",
+          simHeadline: "Line98 Mới - 広告プレビュー",
+          simDesc: "5秒視聴するとランダムに5個消去されます。",
+          simCloseEarly: "閉じる (報酬なし)",
+          simClaim: "5個消去する",
+          interHeader: "テストインタースティシャル広告",
+          interHeadline: "Line98 Mới - リプレイ広告",
+          interDesc: "もう一度プレイする前に表示される全画面AdMob広告です。",
+          interWait: (s) => `あと${s}秒...`,
+          interClose: "閉じて開始"
+        },
+        zh: {
+          title: "LINE98 MỚI",
+          undo: "撤销",
+          clear5: "消5球",
+          newGame: "新局",
+          sfx: "音效",
+          music: "音乐",
+          score: "得分",
+          next: "下组",
+          best: "最高",
+          adBadge: "广告",
+          adLarge: "AdMob 大横幅广告 (320×100)",
+          adCompact: "AdMob 横幅广告 (320×50)",
+          adSub: "Google AdMob 广告预留区域",
+          helpTitle: "Line98 Mới - 玩法说明",
+          helpHtml:
+            "<p>将<strong>5个或以上同色球</strong>连成横、竖或斜线即可消除得分。</p>" +
+            "<ul>" +
+            "<li>点击彩球，再点击路径畅通的空格即可移动。</li>" +
+            "<li>每次未消除时，棋盘会新增3个彩球。</li>" +
+            "<li>棋盘上有6个及以上彩球时，可使用<strong>💣 消5球 (AD)</strong>。</li>" +
+            "</ul>",
+          ok: "知道了",
+          cancel: "取消",
+          clear5Title: "消除5个彩球 (广告)",
+          clear5Body: "观看简短激励广告，随机消除棋盘上的<strong>5个彩球</strong>？",
+          watchAd: "观看广告",
+          gameOverTitle: "游戏结束",
+          gameOverBody: (s, b) =>
+            `<p>棋盘已满！</p><p>当前得分: <strong>${s}</strong> &nbsp;|&nbsp; 最高分: <strong>${b}</strong></p><p>可观看广告消除5球继续挑战，或重新开始。</p>`,
+          rescueBtn: "💣 消5球 (AD)",
+          playAgain: "再来一局",
+          need6Balls: "棋盘上至少需要6个彩球才能使用。",
+          adCanceled: "提前关闭广告，未获得奖励。",
+          adNotReady: "广告尚未就绪，请稍后再试。",
+          cleared5: "已随机消除5个彩球！",
+          noPath: "路径被阻挡！",
+          simHeader: "测试激励广告",
+          simHeadline: "Line98 Mới - 广告预览",
+          simDesc: "观看满5秒即可随机消除5个彩球。",
+          simCloseEarly: "提前关闭 (无奖励)",
+          simClaim: "领取消除5球",
+          interHeader: "测试插页广告",
+          interHeadline: "Line98 Mới - 重玩广告",
+          interDesc: "点击再来一局 / 新局时显示的 AdMob 全屏插页广告。",
+          interWait: (s) => `${s}秒后可关闭...`,
+          interClose: "关闭并开始"
+        }
+      };
+
+      // ============================================================
+      // Audio Engine (Loud Master Limiter + Real Balloon Pop PCM + Ambient Lo-Fi BGM)
+      // ============================================================
+      const AudioEngine = (() => {
+        let ctx = null;
+        let masterLimiter = null;
+        let sfxBus = null;
+        let bgmMaster = null;
+        let bgmFilter = null;
+        let bgmReverb = null;
+        let bgmDelay = null;
+        let popBuffers = [];
+        let bgmTimer = null;
+        let bgmStep = 0;
+        let sfxOn = true;
+        let bgmOn = true;
+        let pausedBySystem = false;
+
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_AUDIO) || "{}");
+          if (typeof saved.sfx === "boolean") sfxOn = saved.sfx;
+          if (typeof saved.bgm === "boolean") bgmOn = saved.bgm;
+        } catch (_) {}
+
+        function savePrefs() {
+          try {
+            localStorage.setItem(STORAGE_AUDIO, JSON.stringify({ sfx: sfxOn, bgm: bgmOn }));
+          } catch (_) {}
+        }
+
+        function createStereoReverb(ac, seconds, decay) {
+          const len = Math.floor(ac.sampleRate * seconds);
+          const buf = ac.createBuffer(2, len, ac.sampleRate);
+          for (let ch = 0; ch < 2; ch++) {
+            const data = buf.getChannelData(ch);
+            for (let i = 0; i < len; i++) {
+              const env = Math.pow(1 - i / len, decay);
+              data[i] = (Math.random() * 2 - 1) * env;
+            }
+          }
+          const conv = ac.createConvolver();
+          conv.buffer = buf;
+          return conv;
+        }
+
+        // Synthesize 4 natural indoor balloon-pop PCM buffers (N-wave + rubber tear + dry cavity thump + room reflections)
+        function buildBalloonPopBuffers(ac) {
+          const sr = ac.sampleRate;
+          const dur = 0.24;
+          const len = Math.floor(sr * dur);
+          const variants = [];
+
+          for (let v = 0; v < 4; v++) {
+            const buf = ac.createBuffer(2, len, sr);
+            const pitchScale = 0.92 + v * 0.055;
+            const mono = new Float32Array(len);
+
+            // Bandpass state for rubber tear noise (1kHz - 5.5kHz)
+            let lp1 = 0, hp1 = 0, prevIn = 0;
+            for (let i = 0; i < len; i++) {
+              const t = i / sr;
+
+              // 1. Sharp N-wave pressure shock (0 - 3.2ms)
+              let shock = 0;
+              if (t < 0.0032) {
+                const u = t / 0.0032;
+                shock = (1 - 2 * u) * Math.exp(-u * 1.4) * 1.35;
+              }
+
+              // 2. Rubber snap / burst noise (0 - 18ms)
+              const rawNoise = Math.random() * 2 - 1;
+              hp1 = 0.72 * (hp1 + rawNoise - prevIn);
+              prevIn = rawNoise;
+              lp1 += 0.36 * (hp1 - lp1);
+              const tearEnv = Math.exp(-t * 145);
+              const tear = lp1 * tearEnv * 2.1;
+
+              // 3. Dry hollow cavity thump (fast decaying damped low impulse, no synth pitch slide)
+              const cavity =
+                Math.sin(2 * Math.PI * (148 * pitchScale) * t) * Math.exp(-t * 110) * 0.65 +
+                Math.sin(2 * Math.PI * (285 * pitchScale) * t) * Math.exp(-t * 170) * 0.35;
+
+              mono[i] = shock + tear + cavity;
+            }
+
+            // 4. Add early indoor room reflections + short carpet tail
+            const reflTimes = [0.008, 0.013, 0.019, 0.027, 0.036, 0.048, 0.062, 0.081, 0.105, 0.135];
+            const reflGains = [0.28, 0.22, 0.18, 0.14, 0.11, 0.085, 0.06, 0.042, 0.028, 0.018];
+
+            for (let ch = 0; ch < 2; ch++) {
+              const out = buf.getChannelData(ch);
+              let maxAbs = 0.001;
+              for (let i = 0; i < len; i++) {
+                let s = mono[i];
+                for (let r = 0; r < reflTimes.length; r++) {
+                  const jitter = ch === 0 ? 0 : (r % 2 === 0 ? 0.0014 : -0.0011);
+                  const dSamp = Math.floor((reflTimes[r] + jitter) * sr);
+                  if (i >= dSamp) {
+                    const sign = (r + ch) % 2 === 0 ? 1 : -1;
+                    s += mono[i - dSamp] * reflGains[r] * sign;
+                  }
+                }
+                // Soft saturation
+                s = Math.tanh(s * 1.45);
+                out[i] = s;
+                if (Math.abs(s) > maxAbs) maxAbs = Math.abs(s);
+              }
+              // Normalize peak to 0.98 for crisp loud punch
+              const norm = 0.98 / maxAbs;
+              for (let i = 0; i < len; i++) out[i] *= norm;
+            }
+            variants.push(buf);
+          }
+          return variants;
+        }
+
+        function ensureContext() {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            ctx = new AC();
+
+            masterLimiter = ctx.createDynamicsCompressor();
+            masterLimiter.threshold.value = -5;
+            masterLimiter.knee.value = 10;
+            masterLimiter.ratio.value = 8;
+            masterLimiter.attack.value = 0.002;
+            masterLimiter.release.value = 0.12;
+            masterLimiter.connect(ctx.destination);
+
+            sfxBus = ctx.createGain();
+            sfxBus.gain.value = 1.35;
+            sfxBus.connect(masterLimiter);
+
+            // BGM Chain: Filter -> Reverb + Soft Delay -> BGM Master -> Limiter
+            bgmMaster = ctx.createGain();
+            bgmMaster.gain.value = bgmOn ? 0.56 : 0.0001;
+            bgmMaster.connect(masterLimiter);
+
+            bgmFilter = ctx.createBiquadFilter();
+            bgmFilter.type = "lowpass";
+            bgmFilter.frequency.value = 2600;
+            bgmFilter.Q.value = 0.7;
+
+            const bgmDry = ctx.createGain();
+            bgmDry.gain.value = 0.72;
+            bgmFilter.connect(bgmDry);
+            bgmDry.connect(bgmMaster);
+
+            bgmReverb = createStereoReverb(ctx, 1.8, 2.6);
+            const revGain = ctx.createGain();
+            revGain.gain.value = 0.42;
+            bgmFilter.connect(bgmReverb);
+            bgmReverb.connect(revGain);
+            revGain.connect(bgmMaster);
+
+            bgmDelay = ctx.createDelay(1.0);
+            bgmDelay.delayTime.value = 0.38;
+            const dFb = ctx.createGain();
+            dFb.gain.value = 0.24;
+            const dWet = ctx.createGain();
+            dWet.gain.value = 0.22;
+            bgmFilter.connect(bgmDelay);
+            bgmDelay.connect(dFb);
+            dFb.connect(bgmDelay);
+            bgmDelay.connect(dWet);
+            dWet.connect(bgmMaster);
+
+            popBuffers = buildBalloonPopBuffers(ctx);
+          }
+
+          if (ctx.state === "suspended" && !pausedBySystem) {
+            ctx.resume().catch(() => {});
+          }
+          if (bgmOn && !bgmTimer && !pausedBySystem) {
+            startBgmLoop();
+          }
+          return ctx;
+        }
+
+        function playTone(freq, endFreq, dur, type, vol, delaySec = 0) {
+          if (!sfxOn || pausedBySystem) return;
+          const ac = ensureContext();
+          if (!ac) return;
+          const now = ac.currentTime + delaySec;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+          }
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(vol, now + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(g);
+          g.connect(sfxBus);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+
+        function playBalloonPop(count) {
+          if (!sfxOn || pausedBySystem) return;
+          const ac = ensureContext();
+          if (!ac || !popBuffers.length) return;
+          // 5 balls -> 1 sharp pop; 6-7 -> 2 pops; 8+ -> 3 pops
+          const pops = count >= 8 ? 3 : count >= 6 ? 2 : 1;
+          const now = ac.currentTime;
+          for (let i = 0; i < pops; i++) {
+            const src = ac.createBufferSource();
+            src.buffer = popBuffers[(Math.floor(Math.random() * popBuffers.length) + i) % popBuffers.length];
+            src.playbackRate.value = 0.94 + Math.random() * 0.12;
+            const g = ac.createGain();
+            g.gain.value = 1.0;
+            src.connect(g);
+            g.connect(sfxBus);
+            src.start(now + i * 0.095);
+          }
+        }
+
+        // 8-chord relaxing Lo-Fi Ambient progression (~66 BPM, 1 beat = 0.909s)
+        const CHORDS = [
+          { bass: 130.81, pad: [261.63, 329.63, 392.00, 493.88], arp: [523.25, 659.25, 783.99, 659.25] }, // Cmaj7
+          { bass: 110.00, pad: [220.00, 261.63, 329.63, 392.00], arp: [440.00, 523.25, 659.25, 523.25] }, // Am7
+          { bass: 174.61, pad: [261.63, 329.63, 349.23, 440.00], arp: [523.25, 659.25, 698.46, 523.25] }, // Fmaj7
+          { bass: 146.83, pad: [220.00, 261.63, 293.66, 392.00], arp: [440.00, 587.33, 659.25, 587.33] }, // Dm9
+          { bass: 196.00, pad: [246.94, 293.66, 349.23, 440.00], arp: [493.88, 587.33, 659.25, 587.33] }, // G13
+          { bass: 164.81, pad: [246.94, 293.66, 329.63, 392.00], arp: [493.88, 587.33, 783.99, 659.25] }, // Em7
+          { bass: 174.61, pad: [220.00, 261.63, 349.23, 440.00], arp: [523.25, 659.25, 880.00, 783.99] }, // Fmaj7 high
+          { bass: 196.00, pad: [246.94, 293.66, 392.00, 440.00], arp: [587.33, 659.25, 587.33, 493.88] }  // G6
+        ];
+
+        function scheduleBgmTick() {
+          if (!ctx || !bgmOn || pausedBySystem || ctx.state !== "running") return;
+          const now = ctx.currentTime;
+          const chordIdx = Math.floor(bgmStep / 4) % CHORDS.length;
+          const beatInBar = bgmStep % 4;
+          const chord = CHORDS[chordIdx];
+
+          // On beat 0: Warm Ambient Pad + Cozy Sub-Bass
+          if (beatInBar === 0) {
+            const bassOsc = ctx.createOscillator();
+            const bassG = ctx.createGain();
+            bassOsc.type = "sine";
+            bassOsc.frequency.setValueAtTime(chord.bass * 0.5, now);
+            bassG.gain.setValueAtTime(0.0001, now);
+            bassG.gain.linearRampToValueAtTime(0.24, now + 0.35);
+            bassG.gain.exponentialRampToValueAtTime(0.0001, now + 3.5);
+            bassOsc.connect(bassG);
+            bassG.connect(bgmFilter);
+            bassOsc.start(now);
+            bassOsc.stop(now + 3.6);
+
+            chord.pad.forEach((f, idx) => {
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(f, now);
+              osc.detune.value = (idx - 1.5) * 4;
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(0.085, now + 0.65);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + 3.55);
+              osc.connect(g);
+              g.connect(bgmFilter);
+              osc.start(now);
+              osc.stop(now + 3.65);
+            });
+          }
+
+          // Felt Electric Piano / Rhodes sparse notes (leaves natural breathing room)
+          if (beatInBar === 0 || beatInBar === 2 || (beatInBar === 3 && chordIdx % 2 === 1)) {
+            const noteFreq = chord.arp[beatInBar % chord.arp.length];
+            const ep = ctx.createOscillator();
+            const epHarm = ctx.createOscillator();
+            const g = ctx.createGain();
+            ep.type = "sine";
+            epHarm.type = "triangle";
+            ep.frequency.setValueAtTime(noteFreq, now);
+            epHarm.frequency.setValueAtTime(noteFreq * 2, now);
+            const hGain = ctx.createGain();
+            hGain.gain.value = 0.14;
+            epHarm.connect(hGain);
+            hGain.connect(g);
+            ep.connect(g);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(0.22, now + 0.025);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+            g.connect(bgmFilter);
+            ep.start(now);
+            epHarm.start(now);
+            ep.stop(now + 1.5);
+            epHarm.stop(now + 1.5);
+          }
+
+          bgmStep = (bgmStep + 1) % (CHORDS.length * 4);
+        }
+
+        function startBgmLoop() {
+          if (bgmTimer) return;
+          scheduleBgmTick();
+          bgmTimer = setInterval(scheduleBgmTick, 910);
+        }
+
+        function stopBgmLoop() {
+          if (bgmTimer) {
+            clearInterval(bgmTimer);
+            bgmTimer = null;
+          }
+        }
+
+        return {
+          unlock() { ensureContext(); },
+          isSfxOn: () => sfxOn,
+          isBgmOn: () => bgmOn,
+          toggleSfx() {
+            sfxOn = !sfxOn;
+            savePrefs();
+            if (sfxOn) this.playSelect();
+            return sfxOn;
+          },
+          toggleBgm() {
+            bgmOn = !bgmOn;
+            savePrefs();
+            const ac = ensureContext();
+            if (ac && bgmMaster) {
+              const now = ac.currentTime;
+              bgmMaster.gain.cancelScheduledValues(now);
+              bgmMaster.gain.setTargetAtTime(bgmOn ? 0.56 : 0.0001, now, 0.15);
+            }
+            if (bgmOn) startBgmLoop();
+            else stopBgmLoop();
+            return bgmOn;
+          },
+          suspendAll() {
+            pausedBySystem = true;
+            stopBgmLoop();
+            if (ctx && ctx.state === "running") {
+              ctx.suspend().catch(() => {});
+            }
+          },
+          resumeAll() {
+            pausedBySystem = false;
+            if (ctx && ctx.state === "suspended") {
+              ctx.resume().catch(() => {});
+            }
+            if (bgmOn && ctx) startBgmLoop();
+          },
+          playSelect() { playTone(560, 740, 0.065, "triangle", 0.36); },
+          playStep() { playTone(380, 440, 0.04, "sine", 0.22); },
+          playSpawn() { playTone(320, 460, 0.085, "sine", 0.28); },
+          playBlocked() { playTone(185, 130, 0.12, "sawtooth", 0.26); },
+          playUndo() { playTone(460, 310, 0.09, "triangle", 0.3); },
+          playPop(count) { playBalloonPop(count); },
+          playGameOver() {
+            playTone(340, 290, 0.18, "triangle", 0.35, 0);
+            playTone(280, 220, 0.22, "triangle", 0.35, 0.18);
+            playTone(210, 145, 0.34, "triangle", 0.38, 0.38);
+          }
+        };
+      })();
+
+      // ============================================================
+      // Game State & Core Logic
+      // ============================================================
+      let lang = "en";
+      let grid = [];        // 9x9: -1 empty, 0..6 big ball color
+      let upcoming = [];    // [{r, c, color}]
+      let selected = null;  // {r, c} | null
+      let score = 0;
+      let best = 0;
+      let prevState = null; // 1-step Undo snapshot
+      let busy = false;
+      let gameOver = false;
+      let simAdInterval = null;
+      let simInterInterval = null;
+      let webLastInterstitialAt = 0;
+
+      const elBoard = document.getElementById("board");
+      const elBoardShell = document.getElementById("boardShell");
+      const elFxLayer = document.getElementById("fxLayer");
+      const elNext = document.getElementById("nextPreview");
+      const elScore = document.getElementById("scoreVal");
+      const elBest = document.getElementById("bestVal");
+      const elUndoBtn = document.getElementById("undoBtn");
+      const elClear5Btn = document.getElementById("clear5Btn");
+      const elNewBtn = document.getElementById("newBtn");
+      const elSfxBtn = document.getElementById("sfxBtn");
+      const elBgmBtn = document.getElementById("bgmBtn");
+      const elLangSelect = document.getElementById("langSelect");
+      const elAdSlot = document.getElementById("adSlot");
+      const elToast = document.getElementById("toast");
+
+      let cellEls = [];
+      let toastTimer = null;
+
+      function t(key) {
+        return (I18N[lang] && I18N[lang][key]) || I18N.en[key];
+      }
+
+      function showToast(msg) {
+        elToast.textContent = msg;
+        elToast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => elToast.classList.remove("show"), 2000);
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      function applyLanguage() {
+        document.documentElement.lang = lang;
+        elLangSelect.value = lang;
+        document.getElementById("appTitle").textContent = t("title");
+        document.getElementById("lblUndo").textContent = t("undo");
+        document.getElementById("lblClear5").textContent = t("clear5");
+        document.getElementById("lblNew").textContent = t("newGame");
+        document.getElementById("lblSfx").textContent = t("sfx");
+        document.getElementById("lblBgm").textContent = t("music");
+        document.getElementById("lblScore").textContent = t("score");
+        document.getElementById("lblNext").textContent = t("next");
+        document.getElementById("lblBest").textContent = t("best");
+        document.getElementById("adBadge").textContent = t("adBadge");
+        document.getElementById("adSub").textContent = t("adSub");
+        document.getElementById("helpTitle").textContent = t("helpTitle");
+        document.getElementById("helpBody").innerHTML = t("helpHtml");
+        document.getElementById("helpOkBtn").textContent = t("ok");
+        document.getElementById("clear5Title").textContent = t("clear5Title");
+        document.getElementById("clear5Body").innerHTML = t("clear5Body");
+        document.getElementById("clear5CancelBtn").textContent = t("cancel");
+        document.getElementById("clear5ConfirmBtn").textContent = t("watchAd");
+        document.getElementById("gameOverTitle").textContent = t("gameOverTitle");
+        document.getElementById("rescueClear5Btn").textContent = t("rescueBtn");
+        document.getElementById("playAgainBtn").textContent = t("playAgain");
+        document.getElementById("simAdHeader").textContent = t("simHeader");
+        document.getElementById("simAdHeadline").textContent = t("simHeadline");
+        document.getElementById("simAdDesc").textContent = t("simDesc");
+        document.getElementById("simInterHeader").textContent = t("interHeader");
+        document.getElementById("simInterHeadline").textContent = t("interHeadline");
+        document.getElementById("simInterDesc").textContent = t("interDesc");
+        updateAdSlotText();
+        if (gameOver) {
+          document.getElementById("gameOverBody").innerHTML = t("gameOverBody")(score, best);
+        }
+      }
+
+      function updateAdSlotText() {
+        const compact = elAdSlot.classList.contains("compact");
+        document.getElementById("adText").textContent = compact ? t("adCompact") : t("adLarge");
+      }
+
+      function fitBoard() {
+        const vw = window.innerWidth - 6;
+        const vh = window.innerHeight - 6;
+        const fixedOther = 30 + 36 + 44 + 17; // title + controls + hud + gaps
+        let adH = 100;
+        let maxBoard = Math.min(vw, vh - fixedOther - adH);
+
+        if (maxBoard < 270) {
+          adH = 52;
+          elAdSlot.classList.add("compact");
+          maxBoard = Math.min(vw, vh - fixedOther - adH);
+        } else {
+          elAdSlot.classList.remove("compact");
+        }
+
+        const boardSize = Math.max(220, Math.min(540, Math.floor(maxBoard)));
+        document.documentElement.style.setProperty("--board-w", boardSize + "px");
+        updateAdSlotText();
+      }
+
+      function buildBoardDOM() {
+        elBoard.innerHTML = "";
+        cellEls = [];
+        for (let r = 0; r < SIZE; r++) {
+          cellEls[r] = [];
+          for (let c = 0; c < SIZE; c++) {
+            const div = document.createElement("div");
+            div.className = "cell";
+            div.dataset.r = r;
+            div.dataset.c = c;
+            div.addEventListener("pointerdown", () => {
+              AudioEngine.unlock();
+              onCellTap(r, c);
+            });
+            elBoard.appendChild(div);
+            cellEls[r][c] = div;
+          }
+        }
+      }
+
+      function emptyCells() {
+        const list = [];
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (grid[r][c] === -1) list.push({ r, c });
+          }
+        }
+        return list;
+      }
+
+      function bigBallCells() {
+        const list = [];
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (grid[r][c] !== -1) list.push({ r, c, color: grid[r][c] });
+          }
+        }
+        return list;
+      }
+
+      function randInt(n) {
+        return Math.floor(Math.random() * n);
+      }
+
+      function generateUpcoming() {
+        const empties = emptyCells();
+        upcoming = [];
+        const count = Math.min(3, empties.length);
+        for (let i = 0; i < count; i++) {
+          const idx = randInt(empties.length);
+          const pos = empties.splice(idx, 1)[0];
+          upcoming.push({ r: pos.r, c: pos.c, color: randInt(COLORS) });
+        }
+      }
+
+      function saveGame() {
+        try {
+          localStorage.setItem(STORAGE_BEST, String(best));
+          localStorage.setItem(
+            STORAGE_STATE,
+            JSON.stringify({ grid, upcoming, score, prevState, gameOver })
+          );
+        } catch (_) {}
+      }
+
+      function loadGame() {
+        try {
+          const savedBest = parseInt(localStorage.getItem(STORAGE_BEST) || "0", 10);
+          if (!Number.isNaN(savedBest) && savedBest > 0) best = savedBest;
+
+          const savedLang = localStorage.getItem(STORAGE_LANG);
+          if (savedLang && I18N[savedLang]) lang = savedLang;
+
+          const raw = localStorage.getItem(STORAGE_STATE);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (!Array.isArray(data.grid) || data.grid.length !== SIZE) return false;
+          grid = data.grid;
+          upcoming = Array.isArray(data.upcoming) ? data.upcoming : [];
+          score = Number(data.score) || 0;
+          prevState = data.prevState || null;
+          gameOver = Boolean(data.gameOver);
+          selected = null;
+          if (!upcoming.length && !gameOver) generateUpcoming();
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function startNewGame() {
+        busy = false;
+        gameOver = false;
+        selected = null;
+        score = 0;
+        prevState = null;
+        grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(-1));
+
+        const empties = emptyCells();
+        for (let i = 0; i < 5; i++) {
+          const idx = randInt(empties.length);
+          const pos = empties.splice(idx, 1)[0];
+          grid[pos.r][pos.c] = randInt(COLORS);
+        }
+        generateUpcoming();
+        closeModal("gameOverModal");
+        render();
+        saveGame();
+      }
+
+      function snapshotForUndo() {
+        prevState = {
+          grid: grid.map((row) => row.slice()),
+          upcoming: upcoming.map((u) => ({ ...u })),
+          score
+        };
+      }
+
+      function performUndo() {
+        if (busy || !prevState) return;
+        AudioEngine.playUndo();
+        grid = prevState.grid.map((row) => row.slice());
+        upcoming = prevState.upcoming.map((u) => ({ ...u }));
+        score = prevState.score;
+        prevState = null;
+        selected = null;
+        gameOver = false;
+        closeModal("gameOverModal");
+        render();
+        saveGame();
+      }
+
+      function findPath(sr, sc, tr, tc) {
+        if (sr === tr && sc === tc) return null;
+        if (grid[tr][tc] !== -1) return null;
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        const visited = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
+        const parent = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+        const q = [{ r: sr, c: sc }];
+        visited[sr][sc] = true;
+
+        while (q.length) {
+          const cur = q.shift();
+          if (cur.r === tr && cur.c === tc) {
+            const path = [];
+            let p = cur;
+            while (p) {
+              path.push(p);
+              p = parent[p.r][p.c];
+            }
+            path.reverse();
+            return path;
+          }
+          for (const [dr, dc] of dirs) {
+            const nr = cur.r + dr;
+            const nc = cur.c + dc;
+            if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && !visited[nr][nc] && grid[nr][nc] === -1) {
+              visited[nr][nc] = true;
+              parent[nr][nc] = cur;
+              q.push({ r: nr, c: nc });
+            }
+          }
+        }
+        return null;
+      }
+
+      function findMatches() {
+        const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+        const matchedMap = new Map();
+
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            const color = grid[r][c];
+            if (color === -1) continue;
+            for (const [dr, dc] of dirs) {
+              const pr = r - dr;
+              const pc = c - dc;
+              if (pr >= 0 && pr < SIZE && pc >= 0 && pc < SIZE && grid[pr][pc] === color) continue;
+
+              const line = [];
+              let nr = r, nc = c;
+              while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && grid[nr][nc] === color) {
+                line.push({ r: nr, c: nc, color });
+                nr += dr;
+                nc += dc;
+              }
+              if (line.length >= 5) {
+                for (const cell of line) {
+                  matchedMap.set(cell.r + "," + cell.c, cell);
+                }
+              }
+            }
+          }
+        }
+        return Array.from(matchedMap.values());
+      }
+
+      function calcScoreForCount(n) {
+        if (n < 5) return 0;
+        return 10 + (n - 5) * (n - 2);
+      }
+
+      function spawnBurstAtCell(r, c, colorIdx) {
+        const rect = cellEls[r][c].getBoundingClientRect();
+        const shellRect = elBoardShell.getBoundingClientRect();
+        const cx = rect.left - shellRect.left + rect.width / 2;
+        const cy = rect.top - shellRect.top + rect.height / 2;
+        const col = COLOR_HEX[colorIdx] || "#fff";
+
+        for (let i = 0; i < 6; i++) {
+          const ang = (Math.PI * 2 * i) / 6 + Math.random() * 0.4;
+          const dist = 16 + Math.random() * 18;
+          const p = document.createElement("div");
+          p.className = "burst-particle";
+          p.style.left = cx + "px";
+          p.style.top = cy + "px";
+          p.style.background = col;
+          p.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
+          p.style.setProperty("--dy", (Math.sin(ang) * dist).toFixed(1) + "px");
+          elFxLayer.appendChild(p);
+          setTimeout(() => p.remove(), 460);
+        }
+      }
+
+      function spawnFloatingText(r, c, text, hexColor) {
+        const rect = cellEls[r][c].getBoundingClientRect();
+        const shellRect = elBoardShell.getBoundingClientRect();
+        const cx = rect.left - shellRect.left + rect.width / 2;
+        const cy = rect.top - shellRect.top + rect.height / 2;
+
+        const el = document.createElement("div");
+        el.className = "float-score";
+        el.textContent = text;
+        el.style.left = cx + "px";
+        el.style.top = cy + "px";
+        el.style.color = hexColor;
+        el.style.filter = `drop-shadow(0 0 6px ${hexColor})`;
+        elFxLayer.appendChild(el);
+        setTimeout(() => el.remove(), 1000);
+      }
+
+      function clearMatches(matches) {
+        if (!matches.length) return false;
+        const byColor = new Map();
+        for (const m of matches) {
+          if (!byColor.has(m.color)) byColor.set(m.color, []);
+          byColor.get(m.color).push(m);
+          spawnBurstAtCell(m.r, m.c, m.color);
+          grid[m.r][m.c] = -1;
+        }
+
+        let totalGain = 0;
+        for (const [colorIdx, items] of byColor.entries()) {
+          const pts = calcScoreForCount(items.length);
+          totalGain += pts;
+          const mid = items[Math.floor(items.length / 2)];
+          spawnFloatingText(mid.r, mid.c, "+" + pts, COLOR_HEX[colorIdx]);
+        }
+
+        score += totalGain;
+        if (score > best) best = score;
+        AudioEngine.playPop(matches.length);
+        return true;
+      }
+
+      function sleep(ms) {
+        return new Promise((res) => setTimeout(res, ms));
+      }
+
+      async function onCellTap(r, c) {
+        if (busy || gameOver) return;
+
+        if (grid[r][c] !== -1) {
+          if (selected && selected.r === r && selected.c === c) {
+            selected = null;
+          } else {
+            selected = { r, c };
+            AudioEngine.playSelect();
+          }
+          render();
+          return;
+        }
+
+        if (!selected) return;
+
+        const path = findPath(selected.r, selected.c, r, c);
+        if (!path) {
+          AudioEngine.playBlocked();
+          cellEls[r][c].classList.remove("blocked");
+          void cellEls[r][c].offsetWidth;
+          cellEls[r][c].classList.add("blocked");
+          showToast(t("noPath"));
+          return;
+        }
+
+        busy = true;
+        snapshotForUndo();
+        const color = grid[selected.r][selected.c];
+        selected = null;
+
+        // Smooth step-by-step path animation
+        for (let i = 1; i < path.length; i++) {
+          const prev = path[i - 1];
+          const cur = path[i];
+          grid[prev.r][prev.c] = -1;
+          grid[cur.r][cur.c] = color;
+          render();
+          AudioEngine.playStep();
+          await sleep(24);
+        }
+
+        // Check matches after player move
+        const movedMatches = findMatches();
+        if (movedMatches.length) {
+          clearMatches(movedMatches);
+          // Re-home upcoming balls if any collided (none should, but ensure valid)
+          upcoming = upcoming.filter((u) => grid[u.r][u.c] === -1);
+          if (upcoming.length < 3) {
+            const empties = emptyCells().filter(
+              (e) => !upcoming.some((u) => u.r === e.r && u.c === e.c)
+            );
+            while (upcoming.length < 3 && empties.length) {
+              const pos = empties.splice(randInt(empties.length), 1)[0];
+              upcoming.push({ r: pos.r, c: pos.c, color: randInt(COLORS) });
+            }
+          }
+          render();
+          saveGame();
+          busy = false;
+          return;
+        }
+
+        // Spawn upcoming balls
+        const spawnedCoords = [];
+        for (const u of upcoming) {
+          let tr = u.r, tc = u.c;
+          if (grid[tr][tc] !== -1) {
+            const empties = emptyCells();
+            if (!empties.length) break;
+            const alt = empties[randInt(empties.length)];
+            tr = alt.r;
+            tc = alt.c;
+          }
+          grid[tr][tc] = u.color;
+          spawnedCoords.push({ r: tr, c: tc });
+        }
+        AudioEngine.playSpawn();
+        render(spawnedCoords);
+        await sleep(160);
+
+        const spawnMatches = findMatches();
+        if (spawnMatches.length) {
+          clearMatches(spawnMatches);
+        }
+
+        if (emptyCells().length === 0) {
+          upcoming = [];
+          gameOver = true;
+          render();
+          saveGame();
+          AudioEngine.playGameOver();
+          document.getElementById("gameOverBody").innerHTML = t("gameOverBody")(score, best);
+          openModal("gameOverModal");
+          busy = false;
+          return;
+        }
+
+        generateUpcoming();
+        render();
+        saveGame();
+        busy = false;
+      }
+
+      // ============================================================
+      // Clear 5 Balls (Rewarded Ad Feature)
+      // ============================================================
+      function executeClear5Effect() {
+        const balls = bigBallCells();
+        if (balls.length < 6) {
+          showToast(t("need6Balls"));
+          return;
+        }
+        snapshotForUndo();
+        const chosen = [];
+        const pool = balls.slice();
+        for (let i = 0; i < 5 && pool.length; i++) {
+          chosen.push(pool.splice(randInt(pool.length), 1)[0]);
+        }
+        chosen.forEach((b) => {
+          spawnBurstAtCell(b.r, b.c, b.color);
+          grid[b.r][b.c] = -1;
+        });
+
+        const mid = chosen[Math.floor(chosen.length / 2)];
+        spawnFloatingText(mid.r, mid.c, "-5", "#ffd400");
+        AudioEngine.playPop(6); // 2 crisp balloon pops
+        elBoardShell.classList.remove("shake");
+        void elBoardShell.offsetWidth;
+        elBoardShell.classList.add("shake");
+
+        selected = null;
+        gameOver = false;
+        closeModal("gameOverModal");
+        if (!upcoming.length) generateUpcoming();
+        render();
+        saveGame();
+        showToast(t("cleared5"));
+      }
+
+      function runWebSimulatedRewardedAd() {
+        return new Promise((resolve) => {
+          let left = 5;
+          const elTimer = document.getElementById("simAdTimer");
+          const elBar = document.getElementById("simAdBar");
+          const elClose = document.getElementById("simAdCloseBtn");
+
+          elTimer.textContent = left + "s";
+          elBar.style.width = "0%";
+          elClose.textContent = t("simCloseEarly");
+          elClose.classList.remove("primary");
+          openModal("adModal");
+          AudioEngine.suspendAll();
+
+          let done = false;
+          function finish(rewarded) {
+            if (done) return;
+            done = true;
+            clearInterval(simAdInterval);
+            closeModal("adModal");
+            AudioEngine.resumeAll();
+            elClose.onclick = null;
+            resolve(rewarded);
+          }
+
+          elClose.onclick = () => finish(left <= 0);
+
+          simAdInterval = setInterval(() => {
+            left -= 1;
+            const pct = Math.min(100, ((5 - Math.max(0, left)) / 5) * 100);
+            elBar.style.width = pct + "%";
+            if (left <= 0) {
+              clearInterval(simAdInterval);
+              elTimer.textContent = "✓";
+              elClose.textContent = t("simClaim");
+              elClose.classList.add("primary");
+            } else {
+              elTimer.textContent = left + "s";
+            }
+          }, 1000);
+        });
+      }
+
+      async function triggerClear5AdFlow() {
+        if (busy) return;
+        if (bigBallCells().length < 6) {
+          showToast(t("need6Balls"));
+          return;
+        }
+        closeModal("clear5Modal");
+        closeModal("gameOverModal");
+        busy = true;
+
+        let rewarded = false;
+        if (window.Line98Native && window.Line98Native.isNative()) {
+          const res = await window.Line98Native.showRewardedClear5();
+          if (res.nativeHandled) {
+            rewarded = Boolean(res.rewarded);
+            if (!rewarded && res.error === "not_ready") {
+              showToast(t("adNotReady"));
+              busy = false;
+              return;
+            }
+          } else {
+            rewarded = await runWebSimulatedRewardedAd();
+          }
+        } else {
+          rewarded = await runWebSimulatedRewardedAd();
+        }
+
+        busy = false;
+        if (rewarded) {
+          executeClear5Effect();
+        } else {
+          showToast(t("adCanceled"));
+          if (gameOver) openModal("gameOverModal");
+        }
+      }
+
+      // ============================================================
+      // Interstitial Ad on Play Again / New Game
+      // ============================================================
+      function runWebSimulatedInterstitialAd() {
+        return new Promise((resolve) => {
+          let left = 3;
+          const elTimer = document.getElementById("simInterTimer");
+          const elBar = document.getElementById("simInterBar");
+          const elClose = document.getElementById("simInterCloseBtn");
+
+          elTimer.textContent = left + "s";
+          elBar.style.width = "0%";
+          elClose.disabled = true;
+          elClose.textContent = t("interWait")(left);
+          openModal("interstitialModal");
+          AudioEngine.suspendAll();
+
+          let done = false;
+          function finish() {
+            if (done) return;
+            done = true;
+            clearInterval(simInterInterval);
+            closeModal("interstitialModal");
+            AudioEngine.resumeAll();
+            elClose.onclick = null;
+            resolve(true);
+          }
+
+          elClose.onclick = () => {
+            if (left <= 0) finish();
+          };
+
+          simInterInterval = setInterval(() => {
+            left -= 1;
+            const pct = Math.min(100, ((3 - Math.max(0, left)) / 3) * 100);
+            elBar.style.width = pct + "%";
+            if (left <= 0) {
+              clearInterval(simInterInterval);
+              elTimer.textContent = "✓";
+              elClose.disabled = false;
+              elClose.textContent = t("interClose");
+            } else {
+              elTimer.textContent = left + "s";
+              elClose.textContent = t("interWait")(left);
+            }
+          }, 1000);
+        });
+      }
+
+      async function restartWithReplayAd(forceAd) {
+        if (busy) return;
+        const hasPlayed = Boolean(gameOver || score > 0 || prevState !== null);
+
+        // Neu bam "Choi moi" khi van moi tinh chua di nuoc nao thi reset luon, khong lam phien
+        if (!forceAd && !hasPlayed) {
+          startNewGame();
+          return;
+        }
+
+        closeModal("gameOverModal");
+        busy = true;
+
+        try {
+          if (window.Line98Native && window.Line98Native.isNative()) {
+            await window.Line98Native.showInterstitialOnReplay({ force: Boolean(forceAd) });
+          } else {
+            const cooldownMs = window.Line98Native && window.Line98Native.getInterstitialCooldownMs
+              ? window.Line98Native.getInterstitialCooldownMs()
+              : 0;
+            const now = Date.now();
+            if (forceAd || cooldownMs === 0 || now - webLastInterstitialAt >= cooldownMs) {
+              await runWebSimulatedInterstitialAd();
+              webLastInterstitialAt = Date.now();
+            }
+          }
+        } catch (err) {
+          console.warn("[Line98] Replay interstitial skipped:", err);
+        } finally {
+          busy = false;
+          startNewGame();
+        }
+      }
+
+      // ============================================================
+      // Rendering
+      // ============================================================
+      function formatLed(n) {
+        return String(Math.max(0, Math.floor(n))).padStart(5, "0");
+      }
+
+      function render(spawnedCoords = []) {
+        const spawnSet = new Set(spawnedCoords.map((p) => p.r + "," + p.c));
+        const upcomingMap = new Map(upcoming.map((u) => [u.r + "," + u.c, u.color]));
+
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            const cell = cellEls[r][c];
+            const isSel = selected && selected.r === r && selected.c === c;
+            cell.classList.toggle("selected", Boolean(isSel));
+            cell.innerHTML = "";
+
+            const col = grid[r][c];
+            if (col !== -1) {
+              const b = document.createElement("div");
+              b.className = "ball big c" + col + (isSel ? " bouncing" : "") + (spawnSet.has(r + "," + c) ? " spawning" : "");
+              cell.appendChild(b);
+            } else if (upcomingMap.has(r + "," + c)) {
+              const s = document.createElement("div");
+              s.className = "ball small c" + upcomingMap.get(r + "," + c);
+              cell.appendChild(s);
+            }
+          }
+        }
+
+        elScore.textContent = formatLed(score);
+        elBest.textContent = formatLed(best);
+
+        elNext.innerHTML = "";
+        for (let i = 0; i < 3; i++) {
+          const dot = document.createElement("div");
+          dot.className = "next-dot " + (upcoming[i] ? "c" + upcoming[i].color : "");
+          if (!upcoming[i]) dot.style.opacity = "0.18";
+          elNext.appendChild(dot);
+        }
+
+        elUndoBtn.disabled = !prevState;
+        elClear5Btn.disabled = bigBallCells().length < 6;
+
+        const sfxOn = AudioEngine.isSfxOn();
+        const bgmOn = AudioEngine.isBgmOn();
+        elSfxBtn.classList.toggle("off", !sfxOn);
+        elBgmBtn.classList.toggle("off", !bgmOn);
+        document.getElementById("icoSfx").textContent = sfxOn ? "🔊" : "🔇";
+        document.getElementById("icoBgm").textContent = bgmOn ? "🎵" : "🔕";
+      }
+
+      // ============================================================
+      // Bindings & Init
+      // ============================================================
+      elUndoBtn.addEventListener("click", () => { AudioEngine.unlock(); performUndo(); });
+      elClear5Btn.addEventListener("click", () => {
+        AudioEngine.unlock();
+        if (bigBallCells().length < 6) {
+          showToast(t("need6Balls"));
+          return;
+        }
+        openModal("clear5Modal");
+      });
+      elNewBtn.addEventListener("click", () => { AudioEngine.unlock(); restartWithReplayAd(false); });
+      elSfxBtn.addEventListener("click", () => { AudioEngine.unlock(); AudioEngine.toggleSfx(); render(); });
+      elBgmBtn.addEventListener("click", () => { AudioEngine.unlock(); AudioEngine.toggleBgm(); render(); });
+      document.getElementById("helpBtn").addEventListener("click", () => { AudioEngine.unlock(); openModal("helpModal"); });
+      document.getElementById("clear5ConfirmBtn").addEventListener("click", triggerClear5AdFlow);
+      document.getElementById("rescueClear5Btn").addEventListener("click", triggerClear5AdFlow);
+      document.getElementById("playAgainBtn").addEventListener("click", () => { AudioEngine.unlock(); restartWithReplayAd(true); });
+
+      elLangSelect.addEventListener("change", (e) => {
+        lang = I18N[e.target.value] ? e.target.value : "en";
+        try { localStorage.setItem(STORAGE_LANG, lang); } catch (_) {}
+        applyLanguage();
+      });
+
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close")));
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) AudioEngine.suspendAll();
+        else AudioEngine.resumeAll();
+      });
+
+      window.addEventListener("resize", fitBoard);
+      window.addEventListener("orientationchange", () => setTimeout(fitBoard, 120));
+
+      function init() {
+        buildBoardDOM();
+        if (!loadGame()) {
+          startNewGame();
+        } else {
+          render();
+          if (gameOver) {
+            document.getElementById("gameOverBody").innerHTML = t("gameOverBody")(score, best);
+            openModal("gameOverModal");
+          }
+        }
+        applyLanguage();
+        fitBoard();
+
+        if (window.Line98Native) {
+          window.Line98Native.init({
+            onAudioSuspend: () => AudioEngine.suspendAll(),
+            onAudioResume: () => AudioEngine.resumeAll(),
+            onBannerState: (visible) => {
+              elAdSlot.classList.toggle("native-active", Boolean(visible));
+            }
+          });
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

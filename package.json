@@ -1,0 +1,31 @@
+{
+  "name": "line98-moi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Line98 Moi - Classic Line 98 puzzle game packaged with Capacitor & Google AdMob for Android and iOS",
+  "scripts": {
+    "configure": "node scripts/configure-app.js",
+    "setup:all": "npm install && npx cap add android && npx cap add ios && node scripts/apply-native-config.js && npx capacitor-assets generate && npx cap sync",
+    "setup:android": "npm install && npx cap add android && node scripts/apply-native-config.js && npx capacitor-assets generate --android && npx cap sync android",
+    "setup:ios": "npm install && npx cap add ios && node scripts/apply-native-config.js && npx capacitor-assets generate --ios && npx cap sync ios",
+    "patch:native": "node scripts/apply-native-config.js",
+    "assets": "npx capacitor-assets generate",
+    "sync": "npx cap sync",
+    "open:android": "npx cap open android",
+    "open:ios": "npx cap open ios",
+    "preview": "npx serve www"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^6.2.0",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/splash-screen": "^6.0.3",
+    "@capacitor/status-bar": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/ios": "^6.2.0"
+  }
+}
