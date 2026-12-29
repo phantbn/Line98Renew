@@ -4,7 +4,7 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 45
     integrations:
-      app_store_connect: Line98 - Renew
+      app_store_connect: Line98_Renew
     environment:
       node: 20
       xcode: latest
