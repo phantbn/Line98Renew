@@ -1,17 +1,17 @@
 {
   "_comment": "Mac dinh dang dung Google Test ID de chay thu an toan. Truoc khi phat hanh len Play Store / App Store, hay thay bang ID that tu Google AdMob, doi isTesting thanh false, roi chay: npm run patch:native && npm run sync",
-  "isTesting": true,
+  "isTesting": false,
   "interstitialCooldownSec": 60,
   "android": {
-    "appId": "ca-app-pub-3940256099942544~3347511713",
-    "bannerAdId": "ca-app-pub-3940256099942544/6300978111",
-    "interstitialAdId": "ca-app-pub-3940256099942544/1033173712",
-    "rewardedAdId": "ca-app-pub-3940256099942544/5224354917"
+    "appId": "ca-app-pub-7743530641037034~4297882669",
+    "bannerAdId": "ca-app-pub-7743530641037034/2064124072",
+    "interstitialAdId": "ca-app-pub-7743530641037034/1098314736",
+    "rewardedAdId": "ca-app-pub-7743530641037034/8350330828"
   },
   "ios": {
-    "appId": "ca-app-pub-3940256099942544~1458002511",
-    "bannerAdId": "ca-app-pub-3940256099942544/2934735716",
-    "interstitialAdId": "ca-app-pub-3940256099942544/4411468910",
-    "rewardedAdId": "ca-app-pub-3940256099942544/1712485313"
+    "appId": "ca-app-pub-7743530641037034~8424829938",
+    "bannerAdId": "ca-app-pub-7743530641037034/8513982350",
+    "interstitialAdId": "ca-app-pub-7743530641037034~8424829938",
+    "rewardedAdId": "ca-app-pub-7743530641037034/7548173014"
   }
 }

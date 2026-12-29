@@ -1,3 +1,2 @@
 # Google AdMob app-ads.txt for Line98 Renew
-# Thay pub-0000000000000000 bang Publisher ID that trong Google AdMob (hoac chay npm run configure -- --pub=pub-XXXX)
-google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+google.com, pub-7743530641037034, DIRECT, f08c47fec0942fa0
