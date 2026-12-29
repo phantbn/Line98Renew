@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * Cap nhat nhanh App ID (Bundle ID / Application ID), Email lien he & AdMob Publisher ID
- * cho toan bo du an Line98 Moi (capacitor.config.json, codemagic.yaml, docs/index.html, docs/app-ads.txt).
+ * cho toan bo du an Line98 Renew (capacitor.config.json, codemagic.yaml, docs/index.html, docs/app-ads.txt).
  *
  * Cach dung:
- *   npm run configure -- --id=com.tenban.line98moi --email=support@tenban.com --pub=pub-1234567890123456
+ *   npm run configure -- --id=com.tenban.line98renew --email=support@tenban.com --pub=pub-1234567890123456
  *   (Co the truyen le tung tham so, vi du chi --id=...)
  */
 const fs = require("fs");
@@ -26,14 +26,14 @@ const newDev = getArg("dev");
 
 if (!newId && !newEmail && !newPub && !newDev) {
   console.log("Cach dung:");
-  console.log("  npm run configure -- --id=com.tenban.line98moi --email=ban@gmail.com --pub=pub-0000000000000000 --dev=\"Ten Nha Phat Trien\"");
+  console.log("  npm run configure -- --id=com.tenban.line98renew --email=ban@gmail.com --pub=pub-0000000000000000 --dev=\"Ten Nha Phat Trien\"");
   process.exit(0);
 }
 
 // 1. Update App ID
 if (newId) {
   if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$/i.test(newId)) {
-    console.error(`[ERROR] App ID "${newId}" khong dung chuan reverse-DNS (vi du: com.tenban.line98moi).`);
+    console.error(`[ERROR] App ID "${newId}" khong dung chuan reverse-DNS (vi du: com.tenban.line98renew).`);
     process.exit(1);
   }
 
@@ -86,7 +86,7 @@ if (newPub) {
   const pubClean = newPub.startsWith("pub-") ? newPub : `pub-${newPub}`;
   const adsTxtPath = path.join(root, "docs", "app-ads.txt");
   const content =
-    `# Google AdMob app-ads.txt for Line98 Moi\n` +
+    `# Google AdMob app-ads.txt for Line98 Renew\n` +
     `google.com, ${pubClean}, DIRECT, f08c47fec0942fa0\n`;
   fs.writeFileSync(adsTxtPath, content, "utf8");
   console.log(`[OK] docs/app-ads.txt: publisher -> ${pubClean}`);

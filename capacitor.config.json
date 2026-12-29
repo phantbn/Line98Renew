@@ -1,6 +1,6 @@
 {
-  "appId": "com.line98moi.game",
-  "appName": "Line98 Mới",
+  "appId": "com.line98renew.game",
+  "appName": "Line98 Renew",
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {

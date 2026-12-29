@@ -1,6 +1,6 @@
-# Line98 Mới — Gói đóng gói hoàn chỉnh cho Play Store & App Store (v3)
+# Line98 Renew — Gói đóng gói hoàn chỉnh cho Play Store & App Store (v3)
 
-Gói dự án **Line98 Mới** tích hợp sẵn:
+Gói dự án **Line98 Renew** tích hợp sẵn:
 - Mã nguồn game hoàn chỉnh (`www/index.html` + `www/js/native-bridge.js`): mặc định Tiếng Anh + VI / 日本語 / 中文, bàn cờ phẳng 9×9, bóng 3D cổ điển, tiếng nổ bóng bay PCM âm lượng lớn, nhạc nền thư giãn Ambient Lo-Fi, nút **💣 Xóa 5 (AD)** (Rewarded Ad), **quảng cáo xen kẽ (Interstitial Ad)** khi bấm **Chơi lại / Chơi mới**, và khung **Large Banner 320×100**.
 - Bộ **App Icon** & **Splash Screen** độ phân giải cao (`assets/`).
 - Script tùy biến nhanh **App ID / Email / AdMob Publisher ID** bằng 1 lệnh (`scripts/configure-app.js`).
@@ -11,10 +11,10 @@ Gói dự án **Line98 Mới** tích hợp sẵn:
 ---
 
 ## Bước 1: Đổi App ID, Email hỗ trợ & AdMob Publisher ID (1 lệnh)
-Giải nén file ZIP, mở PowerShell/Terminal trong thư mục `line98-moi-app` và chạy:
+Giải nén file ZIP, mở PowerShell/Terminal trong thư mục `line98-renew-app` và chạy:
 
 ```bash
-npm run configure -- --id=com.tenban.line98moi --email=emailcuaban@gmail.com --pub=pub-1234567890123456 --dev="Ten Nha Phat Trien"
+npm run configure -- --id=com.tenban.line98renew --email=emailcuaban@gmail.com --pub=pub-1234567890123456 --dev="Ten Nha Phat Trien"
 ```
 
 Lệnh này tự động cập nhật đồng bộ ở:
@@ -42,7 +42,7 @@ Lệnh này tự động cập nhật đồng bộ ở:
 ---
 
 ## Bước 3: Host miễn phí Privacy Policy & `app-ads.txt` trên GitHub Pages
-1. Tạo 1 repository trên GitHub (ví dụ `line98-moi`) và đẩy toàn bộ thư mục `line98-moi-app` lên nhánh `main`.
+1. Tạo 1 repository trên GitHub (ví dụ `line98-renew`) và đẩy toàn bộ thư mục `line98-renew-app` lên nhánh `main`.
 2. Vào **Settings → Pages** của repo → mục **Source** chọn **GitHub Actions**.
 3. Workflow `Deploy Privacy Policy & app-ads.txt to GitHub Pages` sẽ tự chạy và tạo link:
    - **Privacy Policy URL:** `https://<username>.github.io/<repo>/` *(dùng dán vào Google Play Console & App Store Connect)*
@@ -52,8 +52,8 @@ Lệnh này tự động cập nhật đồng bộ ở:
 
 ## Bước 4: Tự động build Android APK & Play Store AAB bằng GitHub Actions
 Mỗi khi bạn `git push` lên `main` (hoặc vào tab **Actions → Build Android → Run workflow**), GitHub sẽ tự build miễn phí trên cloud:
-- **`line98-moi-debug-apk`**: Tải file `.apk` cài ngay vào điện thoại Android để chơi thử.
-- **`line98-moi-release-aab`**: File `.aab` để tải lên Google Play Console.
+- **`line98-renew-debug-apk`**: Tải file `.apk` cài ngay vào điện thoại Android để chơi thử.
+- **`line98-renew-release-aab`**: File `.aab` để tải lên Google Play Console.
 
 ### Cách ký tự động bản Release `.aab` bằng GitHub Secrets
 1. Tạo Keystore 1 lần trên máy Windows (yêu cầu đã cài JDK / Android Studio):

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#000080" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Line98 Mới</title>
+  <title>Line98 Renew</title>
   <style>
     :root {
       --win-bg: #c0c0c0;
@@ -742,7 +742,7 @@
     <div class="titlebar sync-w" id="titleBar">
       <div class="title-left">
         <span class="title-dot"></span>
-        <span class="title-text" id="appTitle">LINE98 MỚI</span>
+        <span class="title-text" id="appTitle">LINE98 RENEW</span>
       </div>
       <div class="title-actions">
         <select class="win-select" id="langSelect" aria-label="Language">
@@ -814,7 +814,7 @@
   <div class="modal-backdrop" id="helpModal">
     <div class="win-dialog">
       <div class="dialog-title">
-        <span id="helpTitle">Line98 Mới - How to Play</span>
+        <span id="helpTitle">Line98 Renew - How to Play</span>
         <button class="dialog-close" data-close="helpModal" type="button">✕</button>
       </div>
       <div class="dialog-body" id="helpBody"></div>
@@ -863,7 +863,7 @@
       </div>
       <div class="ad-visual">
         <div style="font-size:32px;">🎬</div>
-        <div style="font-weight:800;font-size:15px;" id="simAdHeadline">Line98 Mới - Rewarded Preview</div>
+        <div style="font-weight:800;font-size:15px;" id="simAdHeadline">Line98 Renew - Rewarded Preview</div>
         <div style="font-size:12px;color:#d6e5ff;" id="simAdDesc">Watch until the timer ends to clear 5 random balls.</div>
       </div>
       <div class="ad-progress-track">
@@ -885,7 +885,7 @@
       </div>
       <div class="ad-visual" style="background: linear-gradient(135deg, #2b1f6b, #106b9e);">
         <div style="font-size:32px;">📺</div>
-        <div style="font-weight:800;font-size:15px;" id="simInterHeadline">Line98 Mới - Replay Ad</div>
+        <div style="font-weight:800;font-size:15px;" id="simInterHeadline">Line98 Renew - Replay Ad</div>
         <div style="font-size:12px;color:#d6e5ff;" id="simInterDesc">Full-screen AdMob interstitial shown before starting a new game.</div>
       </div>
       <div class="ad-progress-track">
@@ -907,14 +907,14 @@
       const SIZE = 9;
       const COLORS = 7;
       const COLOR_HEX = ["#ff3b3b", "#3a8bff", "#2ed158", "#ffd426", "#df4dff", "#22d3e6", "#ff8c33"];
-      const STORAGE_STATE = "line98_moi_state_v4";
-      const STORAGE_BEST = "line98_moi_best_v4";
-      const STORAGE_LANG = "line98_moi_lang_v4";
-      const STORAGE_AUDIO = "line98_moi_audio_v4";
+      const STORAGE_STATE = "line98_renew_state_v4";
+      const STORAGE_BEST = "line98_renew_best_v4";
+      const STORAGE_LANG = "line98_renew_lang_v4";
+      const STORAGE_AUDIO = "line98_renew_audio_v4";
 
       const I18N = {
         en: {
-          title: "LINE98 MỚI",
+          title: "LINE98 RENEW",
           undo: "Undo",
           clear5: "Clear 5",
           newGame: "New",
@@ -927,7 +927,7 @@
           adLarge: "AdMob Large Banner (320×100)",
           adCompact: "AdMob Banner (320×50)",
           adSub: "Reserved space for Google AdMob",
-          helpTitle: "Line98 Mới - Rules",
+          helpTitle: "Line98 Renew - Rules",
           helpHtml:
             "<p>Align <strong>5 or more balls</strong> of the same color horizontally, vertically, or diagonally to pop them and score points.</p>" +
             "<ul>" +
@@ -952,18 +952,18 @@
           cleared5: "Cleared 5 balls!",
           noPath: "Path is blocked!",
           simHeader: "Test Rewarded Ad",
-          simHeadline: "Line98 Mới - Rewarded Preview",
+          simHeadline: "Line98 Renew - Rewarded Preview",
           simDesc: "Finish the 5s timer to clear 5 random balls.",
           simCloseEarly: "Close (No Reward)",
           simClaim: "Claim Clear 5",
           interHeader: "Test Interstitial Ad",
-          interHeadline: "Line98 Mới - Replay Ad",
+          interHeadline: "Line98 Renew - Replay Ad",
           interDesc: "AdMob interstitial ad shown when starting a new game.",
           interWait: (s) => `Close in ${s}s...`,
           interClose: "Close & Play"
         },
         vi: {
-          title: "LINE98 MỚI",
+          title: "LINE98 RENEW",
           undo: "Đi lại",
           clear5: "Xóa 5",
           newGame: "Chơi mới",
@@ -976,7 +976,7 @@
           adLarge: "Quảng cáo AdMob lớn (320×100)",
           adCompact: "Quảng cáo AdMob (320×50)",
           adSub: "Khu vực dành cho banner Google AdMob",
-          helpTitle: "Line98 Mới - Luật chơi",
+          helpTitle: "Line98 Renew - Luật chơi",
           helpHtml:
             "<p>Xếp <strong>từ 5 bóng cùng màu</strong> thành hàng ngang, dọc hoặc chéo để làm nổ bóng và ghi điểm.</p>" +
             "<ul>" +
@@ -1001,18 +1001,18 @@
           cleared5: "Đã xóa 5 bóng!",
           noPath: "Đường đi bị chặn!",
           simHeader: "Quảng cáo thưởng thử nghiệm",
-          simHeadline: "Line98 Mới - Xem thử quảng cáo",
+          simHeadline: "Line98 Renew - Xem thử quảng cáo",
           simDesc: "Xem hết 5 giây để xóa 5 bóng ngẫu nhiên.",
           simCloseEarly: "Đóng sớm (Không thưởng)",
           simClaim: "Nhận xóa 5 bóng",
           interHeader: "Quảng cáo xen kẽ thử nghiệm",
-          interHeadline: "Line98 Mới - Quảng cáo chơi lại",
+          interHeadline: "Line98 Renew - Quảng cáo chơi lại",
           interDesc: "Quảng cáo toàn màn hình AdMob hiển thị khi nhấn Chơi lại / Chơi mới.",
           interWait: (s) => `Đóng sau ${s}s...`,
           interClose: "Đóng & Chơi mới"
         },
         ja: {
-          title: "LINE98 MỚI",
+          title: "LINE98 RENEW",
           undo: "戻す",
           clear5: "5個消去",
           newGame: "新規",
@@ -1025,7 +1025,7 @@
           adLarge: "AdMob ラージバナー (320×100)",
           adCompact: "AdMob バナー (320×50)",
           adSub: "Google AdMob バナー表示エリア",
-          helpTitle: "Line98 Mới - 遊び方",
+          helpTitle: "Line98 Renew - 遊び方",
           helpHtml:
             "<p>同じ色のボールを縦・横・斜めに<strong>5個以上</strong>並べて消します。</p>" +
             "<ul>" +
@@ -1049,18 +1049,18 @@
           cleared5: "ボールを5個消去しました！",
           noPath: "通り道が塞がっています！",
           simHeader: "テストリワード広告",
-          simHeadline: "Line98 Mới - 広告プレビュー",
+          simHeadline: "Line98 Renew - 広告プレビュー",
           simDesc: "5秒視聴するとランダムに5個消去されます。",
           simCloseEarly: "閉じる (報酬なし)",
           simClaim: "5個消去する",
           interHeader: "テストインタースティシャル広告",
-          interHeadline: "Line98 Mới - リプレイ広告",
+          interHeadline: "Line98 Renew - リプレイ広告",
           interDesc: "もう一度プレイする前に表示される全画面AdMob広告です。",
           interWait: (s) => `あと${s}秒...`,
           interClose: "閉じて開始"
         },
         zh: {
-          title: "LINE98 MỚI",
+          title: "LINE98 RENEW",
           undo: "撤销",
           clear5: "消5球",
           newGame: "新局",
@@ -1073,7 +1073,7 @@
           adLarge: "AdMob 大横幅广告 (320×100)",
           adCompact: "AdMob 横幅广告 (320×50)",
           adSub: "Google AdMob 广告预留区域",
-          helpTitle: "Line98 Mới - 玩法说明",
+          helpTitle: "Line98 Renew - 玩法说明",
           helpHtml:
             "<p>将<strong>5个或以上同色球</strong>连成横、竖或斜线即可消除得分。</p>" +
             "<ul>" +
@@ -1097,12 +1097,12 @@
           cleared5: "已随机消除5个彩球！",
           noPath: "路径被阻挡！",
           simHeader: "测试激励广告",
-          simHeadline: "Line98 Mới - 广告预览",
+          simHeadline: "Line98 Renew - 广告预览",
           simDesc: "观看满5秒即可随机消除5个彩球。",
           simCloseEarly: "提前关闭 (无奖励)",
           simClaim: "领取消除5球",
           interHeader: "测试插页广告",
-          interHeadline: "Line98 Mới - 重玩广告",
+          interHeadline: "Line98 Renew - 重玩广告",
           interDesc: "点击再来一局 / 新局时显示的 AdMob 全屏插页广告。",
           interWait: (s) => `${s}秒后可关闭...`,
           interClose: "关闭并开始"

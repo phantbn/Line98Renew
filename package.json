@@ -1,8 +1,8 @@
 {
-  "name": "line98-moi",
+  "name": "line98-renew",
   "version": "1.0.0",
   "private": true,
-  "description": "Line98 Moi - Classic Line 98 puzzle game packaged with Capacitor & Google AdMob for Android and iOS",
+  "description": "Line98 Renew - Classic Line 98 puzzle game packaged with Capacitor & Google AdMob for Android and iOS",
   "scripts": {
     "configure": "node scripts/configure-app.js",
     "setup:all": "npm install && npx cap add android && npx cap add ios && node scripts/apply-native-config.js && npx capacitor-assets generate && npx cap sync",

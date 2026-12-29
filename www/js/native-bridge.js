@@ -1,5 +1,5 @@
 /**
- * Line98 Mới - Native Capacitor & Google AdMob Bridge
+ * Line98 Renew - Native Capacitor & Google AdMob Bridge
  * ----------------------------------------------------
  * Ho tro:
  *  - Google AdMob Banner (LARGE_BANNER / ADAPTIVE_BANNER) o day man hinh

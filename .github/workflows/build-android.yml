@@ -54,7 +54,7 @@ jobs:
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: line98-moi-debug-apk
+          name: line98-renew-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
           retention-days: 14
 
@@ -85,6 +85,6 @@ jobs:
         if: ${{ github.event_name == 'push' || inputs.build_release == true }}
         uses: actions/upload-artifact@v4
         with:
-          name: line98-moi-release-aab
+          name: line98-renew-release-aab
           path: android/app/build/outputs/bundle/release/*.aab
           retention-days: 30
