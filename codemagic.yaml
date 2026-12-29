@@ -12,19 +12,29 @@ workflows:
       vars:
         BUNDLE_ID: "com.retrotbn.line98renew"
     scripts:
-      - name: Install Node dependencies & add iOS
+      - name: Verify Bundle ID & generate fresh iOS project
         script: |
           npm install
-          if [ ! -d "ios" ]; then npx cap add ios; fi
+          rm -rf ios
+          npx cap add ios
           node scripts/apply-native-config.js
           npx capacitor-assets generate --ios
           npx cap sync ios
+          echo "=== Checking PRODUCT_BUNDLE_IDENTIFIER in App.xcodeproj ==="
+          grep "PRODUCT_BUNDLE_IDENTIFIER" ios/App/App.xcodeproj/project.pbxproj
       - name: Install CocoaPods
         script: |
           cd ios/App && pod install
-      - name: Set up code signing & build IPA
+      - name: Fetch or create App Store signing files
         script: |
-          xcode-project use-profiles
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
+          keychain add-certificates
+      - name: Apply provisioning profile & build IPA
+        script: |
+          xcode-project use-profiles --project "ios/App/App.xcodeproj"
           xcode-project build-ipa \
             --workspace "ios/App/App.xcworkspace" \
             --scheme "App"
@@ -34,25 +44,3 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
-
-  android-playstore-release:
-    name: Line98 Renew - Android Play Store AAB
-    instance_type: linux_x2
-    max_build_duration: 30
-    environment:
-      node: 20
-      java: 17
-    scripts:
-      - name: Install Node dependencies & add Android
-        script: |
-          npm install
-          if [ ! -d "android" ]; then npx cap add android; fi
-          node scripts/apply-native-config.js
-          npx capacitor-assets generate --android
-          npx cap sync android
-      - name: Build Android App Bundle (.aab)
-        script: |
-          cd android
-          ./gradlew bundleRelease
-    artifacts:
-      - android/app/build/outputs/**/*.aab
