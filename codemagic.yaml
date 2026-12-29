@@ -9,9 +9,8 @@ workflows:
       node: 20
       xcode: latest
       cocoapods: default
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.retrotbn.line98renew
+      vars:
+        BUNDLE_ID: "com.retrotbn.line98renew"
     scripts:
       - name: Install Node dependencies & add iOS
         script: |
