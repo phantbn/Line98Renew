@@ -71,6 +71,18 @@ if (fs.existsSync(manifestPath)) {
   console.log("[INFO] android/ folder not found yet (run npx cap add android first).");
 }
 
+// 2b. Nang minSdkVersion len toi thieu 24 trong android/variables.gradle
+const varsPath = path.join(root, "android", "variables.gradle");
+if (fs.existsSync(varsPath)) {
+  let gradleVars = fs.readFileSync(varsPath, "utf8");
+  gradleVars = gradleVars.replace(/minSdkVersion\s*=\s*(\d+)/, (match, ver) =>
+    Number(ver) < 24 ? "minSdkVersion = 24" : match
+  );
+  fs.writeFileSync(varsPath, gradleVars, "utf8");
+  console.log("[OK] Patched android/variables.gradle (minSdkVersion >= 24)");
+}
+
+
 // 3. Patch ios/App/App/Info.plist (GADApplicationIdentifier + ATT + SKAdNetwork + Portrait)
 const plistPath = path.join(root, "ios", "App", "App", "Info.plist");
 if (fs.existsSync(plistPath)) {
