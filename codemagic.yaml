@@ -26,6 +26,7 @@ workflows:
           grep "PRODUCT_BUNDLE_IDENTIFIER" ios/App/App.xcodeproj/project.pbxproj
       - name: Set iOS 15.0 Deployment Target & Install CocoaPods
         script: |
+          set -e
           node << 'EOF'
           const fs = require("fs");
 
@@ -37,15 +38,12 @@ workflows:
           pbx = pbx.replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${buildNum};`);
           fs.writeFileSync(pbxPath, pbx, "utf8");
 
-          // 2. Nâng platform lên iOS 15.0 & ghim cứng AdMob 11.13.0 + UMP 2.7.0
+          // 2. Nâng platform lên iOS 15.0 & chỉ ghim UMP 2.7.0 (để AdMob tự dùng 11.3.0)
           const podPath = "ios/App/Podfile";
           let pod = fs.readFileSync(podPath, "utf8");
           pod = pod.replace(/platform :ios,\s*['"][0-9.]+['"]/, "platform :ios, '15.0'");
 
-          const pinnedPods = [
-            "  pod 'Google-Mobile-Ads-SDK', '11.13.0'",
-            "  pod 'GoogleUserMessagingPlatform', '2.7.0'"
-          ].join("\n");
+          const pinnedPods = "  pod 'GoogleUserMessagingPlatform', '2.7.0'";
 
           if (!pod.includes("GoogleUserMessagingPlatform")) {
             if (pod.includes("# Add your Pods here")) {
