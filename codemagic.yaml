@@ -6,6 +6,8 @@ workflows:
     integrations:
       app_store_connect: Line98_Renew
     environment:
+      groups:
+        - ios_signing
       node: 20
       xcode: latest
       cocoapods: default
@@ -66,15 +68,9 @@ workflows:
       - name: Fetch or create App Store signing files
         script: |
           keychain initialize
-          if [ -z "$CERTIFICATE_PRIVATE_KEY" ]; then
-            openssl genrsa -out /tmp/cert_key.pem 2048
-            CERT_KEY_ARG="@file:/tmp/cert_key.pem"
-          else
-            CERT_KEY_ARG="@env:CERTIFICATE_PRIVATE_KEY"
-          fi
           app-store-connect fetch-signing-files "$BUNDLE_ID" \
             --type IOS_APP_STORE \
-            --certificate-key="$CERT_KEY_ARG" \
+            --certificate-key=@env:CERTIFICATE_PRIVATE_KEY \
             --create
           keychain add-certificates
       - name: Apply provisioning profile & build IPA
