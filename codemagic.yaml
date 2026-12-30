@@ -24,7 +24,7 @@ workflows:
           npx cap sync ios
           echo "=== Checking PRODUCT_BUNDLE_IDENTIFIER in App.xcodeproj ==="
           grep "PRODUCT_BUNDLE_IDENTIFIER" ios/App/App.xcodeproj/project.pbxproj
-       - name: Set iOS 15.0 Deployment Target & Install CocoaPods
+      - name: Set iOS 15.0 Deployment Target & Install CocoaPods
         script: |
           node << 'EOF'
           const fs = require("fs");
