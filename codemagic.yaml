@@ -44,7 +44,12 @@ workflows:
           xcode-project use-profiles --project "ios/App/App.xcodeproj"
           xcode-project build-ipa \
             --workspace "ios/App/App.xcworkspace" \
-            --scheme "App"
+            --scheme "App" \
+            --archive-xcargs="ENABLE_USER_SCRIPT_SANDBOXING=NO" || {
+              echo "=== REAL XCODEBUILD ERRORS ==="
+              grep -nE "error:|fatal error:|The following build commands failed" -A 3 /tmp/xcodebuild_logs/*.log | tail -n 80
+              exit 1
+            }
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
