@@ -26,7 +26,7 @@ workflows:
         script: |
           cd ios/App && pod install
       - name: Fetch or create App Store signing files
-         script: |
+        script: |
           keychain initialize
           if [ -z "$CERTIFICATE_PRIVATE_KEY" ]; then
             openssl genrsa -out /tmp/cert_key.pem 2048
