@@ -94,6 +94,23 @@ if (fs.existsSync(gradlePropsPath)) {
   }
 }
 
+// 2d. Tu dong tang versionCode & dong bo versionName trong android/app/build.gradle
+const appGradlePath = path.join(root, "android", "app", "build.gradle");
+if (fs.existsSync(appGradlePath)) {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+  const runNum = Number(process.env.GITHUB_RUN_NUMBER || 0);
+  const nextVersionCode = Math.max(2, runNum);
+  const nextVersionName = pkg.version || "1.0.1";
+
+  let appGradle = fs.readFileSync(appGradlePath, "utf8");
+  appGradle = appGradle
+    .replace(/versionCode\s+\d+/, `versionCode ${nextVersionCode}`)
+    .replace(/versionName\s+"[^"]*"/, `versionName "${nextVersionName}"`);
+  fs.writeFileSync(appGradlePath, appGradle, "utf8");
+  console.log(`[OK] Patched build.gradle (versionCode=${nextVersionCode}, versionName=${nextVersionName})`);
+}
+
+
 // 3. Patch ios/App/App/Info.plist (GADApplicationIdentifier + ATT + SKAdNetwork + Portrait)
 const plistPath = path.join(root, "ios", "App", "App", "Info.plist");
 if (fs.existsSync(plistPath)) {
