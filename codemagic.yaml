@@ -24,32 +24,34 @@ workflows:
           npx cap sync ios
           echo "=== Checking PRODUCT_BUNDLE_IDENTIFIER in App.xcodeproj ==="
           grep "PRODUCT_BUNDLE_IDENTIFIER" ios/App/App.xcodeproj/project.pbxproj
-      - name: Set iOS 15.0 Deployment Target & Install CocoaPods
+       - name: Set iOS 15.0 Deployment Target & Install CocoaPods
         script: |
           node << 'EOF'
           const fs = require("fs");
 
-          // 1. Nâng target chính App trong App.xcodeproj lên iOS 15.0
+          // 1. Nâng target App lên iOS 15.0 & tự động tăng Build Number theo Codemagic
           const pbxPath = "ios/App/App.xcodeproj/project.pbxproj";
           let pbx = fs.readFileSync(pbxPath, "utf8");
+          const buildNum = process.env.PROJECT_BUILD_NUMBER || "2";
           pbx = pbx.replace(/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;/g, "IPHONEOS_DEPLOYMENT_TARGET = 15.0;");
+          pbx = pbx.replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${buildNum};`);
           fs.writeFileSync(pbxPath, pbx, "utf8");
 
-          // 2. Nâng platform lên iOS 15.0 & ghim SDK AdMob/UMP tương thích Capacitor 6
+          // 2. Nâng platform lên iOS 15.0 & ghim cứng AdMob 11.13.0 + UMP 2.7.0
           const podPath = "ios/App/Podfile";
           let pod = fs.readFileSync(podPath, "utf8");
           pod = pod.replace(/platform :ios,\s*['"][0-9.]+['"]/, "platform :ios, '15.0'");
 
           const pinnedPods = [
-            "  pod 'Google-Mobile-Ads-SDK', '~> 11.13.0'",
-            "  pod 'GoogleUserMessagingPlatform', '~> 2.7.0'"
+            "  pod 'Google-Mobile-Ads-SDK', '11.13.0'",
+            "  pod 'GoogleUserMessagingPlatform', '2.7.0'"
           ].join("\n");
 
           if (!pod.includes("GoogleUserMessagingPlatform")) {
             if (pod.includes("# Add your Pods here")) {
               pod = pod.replace("# Add your Pods here", "# Add your Pods here\n" + pinnedPods);
             } else {
-              pod = pod.replace("target 'App' do", "target 'App' do\n" + pinnedPods);
+              pod = pod.replace(/target\s+['"]App['"]\s+do/, (m) => m + "\n" + pinnedPods);
             }
           }
 
@@ -74,9 +76,14 @@ workflows:
             pod += "\npost_install do |installer|\n" + extra + "\nend\n";
           }
           fs.writeFileSync(podPath, pod, "utf8");
-          console.log("[OK] Updated iOS 15.0 & pinned GoogleUserMessagingPlatform ~> 2.7.0");
+          console.log(`[OK] iOS 15.0, Build ${buildNum}, pinned UMP 2.7.0`);
           EOF
-          cd ios/App && pod install --repo-update
+
+          cd ios/App
+          rm -rf Pods Podfile.lock
+          pod install --repo-update
+          echo "=== VERIFY POD VERSIONS ==="
+          grep -E "Google-Mobile-Ads-SDK|GoogleUserMessagingPlatform" Podfile.lock
 
       - name: Fetch or create App Store signing files
         script: |
