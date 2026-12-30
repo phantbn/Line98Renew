@@ -71,17 +71,28 @@ if (fs.existsSync(manifestPath)) {
   console.log("[INFO] android/ folder not found yet (run npx cap add android first).");
 }
 
-// 2b. Nang minSdkVersion len toi thieu 24 trong android/variables.gradle
+// 2b. Nang minSdkVersion = 24, compileSdkVersion = 36, targetSdkVersion = 36
 const varsPath = path.join(root, "android", "variables.gradle");
 if (fs.existsSync(varsPath)) {
   let gradleVars = fs.readFileSync(varsPath, "utf8");
-  gradleVars = gradleVars.replace(/minSdkVersion\s*=\s*(\d+)/, (match, ver) =>
-    Number(ver) < 24 ? "minSdkVersion = 24" : match
-  );
+  gradleVars = gradleVars
+    .replace(/minSdkVersion\s*=\s*(\d+)/, (m, v) => (Number(v) < 24 ? "minSdkVersion = 24" : m))
+    .replace(/compileSdkVersion\s*=\s*(\d+)/, (m, v) => (Number(v) < 36 ? "compileSdkVersion = 36" : m))
+    .replace(/targetSdkVersion\s*=\s*(\d+)/, (m, v) => (Number(v) < 36 ? "targetSdkVersion = 36" : m));
   fs.writeFileSync(varsPath, gradleVars, "utf8");
-  console.log("[OK] Patched android/variables.gradle (minSdkVersion >= 24)");
+  console.log("[OK] Patched android/variables.gradle (minSdk=24, compile/targetSdk=36)");
 }
 
+// 2c. Cho phep AGP build voi compileSdk 36 khong bi chan canh bao
+const gradlePropsPath = path.join(root, "android", "gradle.properties");
+if (fs.existsSync(gradlePropsPath)) {
+  let props = fs.readFileSync(gradlePropsPath, "utf8");
+  if (!props.includes("android.suppressUnsupportedCompileSdk")) {
+    props += "\nandroid.suppressUnsupportedCompileSdk=36\n";
+    fs.writeFileSync(gradlePropsPath, props, "utf8");
+    console.log("[OK] Added android.suppressUnsupportedCompileSdk=36");
+  }
+}
 
 // 3. Patch ios/App/App/Info.plist (GADApplicationIdentifier + ATT + SKAdNetwork + Portrait)
 const plistPath = path.join(root, "ios", "App", "App", "Info.plist");
